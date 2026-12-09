@@ -2437,6 +2437,87 @@
     } catch (_) {}
   }
 
+  const MASTER_ADMIN_FIREBASE_UID = 'qOZLWpoyLrfG0mjUVeVik8a9hUo1';
+  const CREDENTIALS_CLOUD_PATH = 'dar_al_ataa/credentials';
+  const IT_PIN_CLOUD_PATH = `${CREDENTIALS_CLOUD_PATH}/_settings/itPin`;
+
+  function normalizeCredentials(raw) {
+    const out = {};
+    for (const role of ROLE_KEYS) {
+      out[role] = {
+        username: String(raw?.[role]?.username || DEFAULT_CREDENTIALS[role].username).trim() || DEFAULT_CREDENTIALS[role].username,
+        passcode: String(raw?.[role]?.passcode || DEFAULT_CREDENTIALS[role].passcode) || DEFAULT_CREDENTIALS[role].passcode
+      };
+    }
+    return out;
+  }
+
+  async function loadCredentialsFromCloud() {
+    if (!dbRef || !cloudAuthReady || !navigator.onLine) return false;
+    try {
+      const snap = await dbRef.child(CREDENTIALS_CLOUD_PATH).once('value');
+      const value = snap.val();
+      if (!value || typeof value !== 'object') return false;
+      const clean = normalizeCredentials(value);
+      appCredentials = clean;
+      saveCredentials(clean);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function saveCredentialsToCloud(nextCreds) {
+    if (!dbRef || !cloudAuthReady || !navigator.onLine) return false;
+    if (authInstance?.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) return false;
+    try {
+      const clean = normalizeCredentials(nextCreds);
+      for (const role of ROLE_KEYS) {
+        await dbRef.child(`${CREDENTIALS_CLOUD_PATH}/${role}`).set(clean[role]);
+      }
+      const verify = await dbRef.child(CREDENTIALS_CLOUD_PATH).once('value');
+      const saved = normalizeCredentials(verify.val());
+      for (const role of ROLE_KEYS) {
+        if (saved[role].username !== clean[role].username || saved[role].passcode !== clean[role].passcode) {
+          return false;
+        }
+      }
+      appCredentials = clean;
+      saveCredentials(clean);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function loadItPinFromCloud() {
+    if (!dbRef || !cloudAuthReady || !navigator.onLine) return false;
+    try {
+      const snap = await dbRef.child(IT_PIN_CLOUD_PATH).once('value');
+      const value = String(snap.val() || '').trim();
+      if (value.length >= 4) {
+        itConfig.itPin = value;
+        saveItConfig(itConfig);
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  async function saveItPinToCloud(pin) {
+    const value = String(pin || '').trim();
+    if (!dbRef || !cloudAuthReady || !navigator.onLine) return false;
+    if (authInstance?.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) return false;
+    if (value.length < 4) return false;
+    try {
+      await dbRef.child(IT_PIN_CLOUD_PATH).set(value);
+      const verify = await dbRef.child(IT_PIN_CLOUD_PATH).once('value');
+      return String(verify.val() || '').trim() === value;
+    } catch (_) {
+      return false;
+    }
+  }
+
   let appCredentials = loadCredentials();
 
   function getSessionInfo() {
@@ -2973,6 +3054,15 @@
     const u = $('login-username').value.trim();
     const p = $('login-passcode').value;
     appCredentials = loadCredentials();
+
+    let cloudCredentialsLoaded = false;
+    if (isFirebaseConfigured() && authInstance && navigator.onLine) {
+      const synced = await ensureCloudSyncAuth(syncEmail, syncPass);
+      if (synced) {
+        cloudCredentialsLoaded = await loadCredentialsFromCloud();
+      }
+    }
+
     const creds = appCredentials[selectedRole];
     const submitBtn = $('login-submit-btn');
 
@@ -2986,7 +3076,9 @@
     );
 
     if (!matchesBranchUser || p !== creds.passcode) {
-      $('login-error').textContent = 'اسم المستخدم أو رمز الدخول الخاص بهذا الفرع غير صحيح.';
+      $('login-error').textContent = cloudCredentialsLoaded
+        ? 'اسم المستخدم أو رمز الدخول المركزي الخاص بهذا الفرع غير صحيح.'
+        : 'اسم المستخدم أو رمز الدخول الخاص بهذا الفرع غير صحيح.';
       $('login-passcode').focus();
       return;
     }
@@ -2996,12 +3088,9 @@
 
     let syncedNow = false;
     if (isFirebaseConfigured() && authInstance && navigator.onLine) {
-      syncedNow = await ensureCloudSyncAuth(syncEmail, syncPass);
-      if (!syncedNow) {
-        const fallbackCreds = DEFAULT_IT_CONFIG;
-        if (syncEmail !== fallbackCreds.syncEmail || syncPass !== fallbackCreds.syncPass) {
-          syncedNow = await ensureCloudSyncAuth(fallbackCreds.syncEmail, fallbackCreds.syncPass);
-        }
+      syncedNow = cloudCredentialsLoaded || await ensureCloudSyncAuth(syncEmail, syncPass);
+      if (syncedNow && !cloudCredentialsLoaded) {
+        await loadCredentialsFromCloud();
       }
     }
 
@@ -3051,9 +3140,22 @@
     setTimeout(() => $('it-pin-input').focus(), 40);
   }
 
-  function handleItUnlockSubmit(e) {
+  async function handleItUnlockSubmit(e) {
     e.preventDefault();
     itConfig = loadItConfig();
+
+    if (isFirebaseConfigured() && authInstance && navigator.onLine) {
+      const syncCreds = getSyncCredentials();
+      const synced = await ensureCloudSyncAuth(
+        currentSession?.syncEmail || syncCreds.email,
+        currentSession?.syncPass || syncCreds.passcode
+      );
+      if (synced) {
+        await loadItPinFromCloud();
+        await loadCredentialsFromCloud();
+      }
+    }
+
     const pin = $('it-pin-input').value.trim();
     if (pin !== itConfig.itPin) {
       $('it-unlock-error').textContent = 'رمز دخول قسم الـ IT غير صحيح.';
@@ -3122,23 +3224,54 @@
     }
 
     itConfig = loadItConfig();
-    itConfig.syncEmail = syncEmail;
-    itConfig.syncPass = syncPass;
-    itConfig.configuredOnce = true;
-    itConfig.forceShowOnLogin = showOnLogin;
-    itConfig.trashDeletePin = rawTrashPin;
-    if (newItPin.length >= 4) {
-      itConfig.itPin = newItPin;
-    }
-    saveItConfig(itConfig);
 
-    appCredentials = {
+    const nextCredentials = {
       branch_arabi: { username: arabiUser, passcode: arabiPass },
       branch_najjar: { username: najjarUser, passcode: najjarPass },
       branch_arbil: { username: arbilUser, passcode: arbilPass },
       branch_tikrit: { username: tikritUser, passcode: tikritPass },
       master_admin: { username: masterUser, passcode: masterPass }
     };
+
+    if (isFirebaseConfigured() && authInstance && navigator.onLine) {
+      const synced = await ensureCloudSyncAuth(
+        authInstance.currentUser?.email || syncEmail,
+        authInstance.currentUser ? '' : syncPass
+      );
+      if (!synced) {
+        $('it-settings-error').textContent = 'تعذر الاتصال بحساب Firebase المركزي. لم يتم حفظ التعديلات.';
+        return;
+      }
+
+      if (authInstance.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) {
+        $('it-settings-error').textContent = 'الحساب المركزي في Firebase ليس حساب الأدمن الرئيسي. لم يتم حفظ التعديلات.';
+        return;
+      }
+
+      const credentialsSaved = await saveCredentialsToCloud(nextCredentials);
+      if (!credentialsSaved) {
+        $('it-settings-error').textContent = 'تعذر حفظ حسابات الفروع مركزياً في Firebase. لم يتم حفظ التعديلات.';
+        return;
+      }
+
+      if (newItPin.length >= 4) {
+        const pinSaved = await saveItPinToCloud(newItPin);
+        if (!pinSaved) {
+          $('it-settings-error').textContent = 'تعذر حفظ رمز IT المركزي في Firebase. لم يتم حفظ التعديلات.';
+          return;
+        }
+        itConfig.itPin = newItPin;
+      }
+    }
+
+    itConfig.syncEmail = syncEmail;
+    itConfig.syncPass = syncPass;
+    itConfig.configuredOnce = true;
+    itConfig.forceShowOnLogin = showOnLogin;
+    itConfig.trashDeletePin = rawTrashPin;
+    saveItConfig(itConfig);
+
+    appCredentials = normalizeCredentials(nextCredentials);
     saveCredentials(appCredentials);
 
     if (currentSession) {
@@ -3155,7 +3288,7 @@
     prefillLoginDefaults();
     $('it-settings-error').textContent = '';
     close('it-admin-overlay');
-    notify('تم حفظ إعدادات الـ IT وحسابات الفروع والمزامنة السحابية بنجاح.');
+    notify('تم حفظ إعدادات الـ IT ورموز دخول الفروع مركزياً في Firebase بنجاح.');
   }
 
   function openCredentialsDialog() {
@@ -3172,7 +3305,7 @@
     open('credentials-overlay');
   }
 
-  function handleCredentialsSubmit(e) {
+  async function handleCredentialsSubmit(e) {
     e.preventDefault();
     const currentRoleKey = isMasterAdmin ? 'master_admin' : activeBranchForWrite;
     const nextUser = $('cred-username').value.trim();
@@ -3196,11 +3329,30 @@
     }
 
     appCredentials = loadCredentials();
-    appCredentials[currentRoleKey] = { username: nextUser, passcode: nextPass };
+    const nextCredentials = { ...appCredentials, [currentRoleKey]: { username: nextUser, passcode: nextPass } };
+
+    if (isFirebaseConfigured() && authInstance && navigator.onLine) {
+      const syncCreds = getSyncCredentials();
+      const synced = await ensureCloudSyncAuth(
+        currentSession?.syncEmail || syncCreds.email,
+        currentSession?.syncPass || syncCreds.passcode
+      );
+      if (!synced || authInstance.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) {
+        $('credentials-error').textContent = 'تعذر الاتصال بالحساب المركزي في Firebase، لذلك لم يتم تغيير بيانات الدخول.';
+        return;
+      }
+      const saved = await saveCredentialsToCloud(nextCredentials);
+      if (!saved) {
+        $('credentials-error').textContent = 'تعذر حفظ بيانات الدخول مركزياً في Firebase.';
+        return;
+      }
+    }
+
+    appCredentials = normalizeCredentials(nextCredentials);
     saveCredentials(appCredentials);
     $('credentials-error').textContent = '';
     close('credentials-overlay');
-    notify(`تم تحديث اسم المستخدم ورمز الدخول لحسابك (${nextUser}) دون تغيير إعدادات الربط.`);
+    notify(`تم تحديث اسم المستخدم ورمز الدخول لحسابك (${nextUser}) ومزامنتهما مركزياً.`);
   }
 
   function lockApp() {
