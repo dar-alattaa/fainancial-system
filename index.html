@@ -3304,14 +3304,21 @@
     }
 
     if (!isFirebaseConfigured()) {
+      lastCredentialsCloudError = 'Firebase SDK أو إعدادات Firebase غير متاحة على هذا الجهاز.';
       updateSyncBadge();
       return;
     }
 
     try {
-      firebaseAppInstance = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
-      authInstance = firebase.auth(firebaseAppInstance);
-      dbRef = firebase.database(firebaseAppInstance).ref();
+      // تهيئة Firebase بشكل صريح وقابل لإعادة المحاولة، حتى لا يبقى الجهاز في وضع محلي
+      // إذا تأخر تحميل SDK أو حدث فشل مؤقت أثناء بدء التطبيق.
+      if (!firebaseAppInstance) {
+        firebaseAppInstance = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+      }
+      if (!authInstance) authInstance = firebase.auth(firebaseAppInstance);
+      if (!dbRef) dbRef = firebase.database(firebaseAppInstance).ref();
+      cloudConnected = false;
+      cloudAuthReady = false;
 
       authInstance.onAuthStateChanged(user => {
         cloudAuthReady = Boolean(user && navigator.onLine);
@@ -3364,8 +3371,15 @@
           updateBranchCloudIndicators();
         }
       }, 15000);
-    } catch (_) {
+    } catch (err) {
+      cloudConnected = false;
+      cloudAuthReady = false;
+      lastCredentialsCloudError = `${err?.code || 'firebase-init-error'}: ${err?.message || 'تعذر تهيئة Firebase.'}`;
       updateSyncBadge();
+      // إعادة المحاولة مرة واحدة بعد اكتمال تحميل الصفحة، بدون الحاجة لإعادة تثبيت التطبيق.
+      setTimeout(() => {
+        if (navigator.onLine && (!authInstance || !dbRef)) initFirebaseCore();
+      }, 1500);
     }
   }
 
