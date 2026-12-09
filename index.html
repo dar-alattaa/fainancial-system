@@ -2448,11 +2448,20 @@
 
   function attachMonthlyDashboardResetListener() {
     if (!dbRef || !cloudAuthReady || !navigator.onLine || monthlyResetListenerAttached) return;
-    if (authInstance?.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) return;
+    const listenerPath = isMasterAdmin
+      ? MONTHLY_RESET_MARKERS_CLOUD_PATH
+      : `${CREDENTIALS_CLOUD_PATH}/${activeBranchForWrite}/monthlyDashboardReset`;
     monthlyResetListenerAttached = true;
-    dbRef.child(MONTHLY_RESET_MARKERS_CLOUD_PATH).on('value', snap => {
-      monthlyDashboardResetMarkers = snap.val() || {};
-      if (isMasterAdmin) refresh();
+    dbRef.child(listenerPath).on('value', snap => {
+      if (isMasterAdmin) {
+        monthlyDashboardResetMarkers = snap.val() || {};
+      } else {
+        const value = snap.val() || {};
+        monthlyDashboardResetMarkers = value && value.month
+          ? { [value.month]: value }
+          : value;
+      }
+      refresh();
     });
   }
 
@@ -2463,11 +2472,15 @@
     const resetAt = Date.now();
     try {
       const marker = {
+        month,
         resetAt,
         resetBy: MASTER_ADMIN_FIREBASE_UID,
         updatedAt: new Date(resetAt).toISOString()
       };
       await dbRef.child(`${MONTHLY_RESET_MARKERS_CLOUD_PATH}/${month}`).set(marker);
+      await Promise.all(BRANCH_IDS.map(branchId =>
+        dbRef.child(`${CREDENTIALS_CLOUD_PATH}/${branchId}/monthlyDashboardReset`).set(marker)
+      ));
       monthlyDashboardResetMarkers[month] = marker;
       refresh();
       return true;
@@ -4240,7 +4253,7 @@
     $('reserve-balance-iqd').textContent = formatCurrency(reserve.IQD, 'IQD');
     $('reserve-balance-usd').textContent = formatCurrency(reserve.USD, 'USD');
 
-    const monthResetAt = isMasterAdmin ? Number(monthlyDashboardResetMarkers?.[activeMonth]?.resetAt || 0) : 0;
+    const monthResetAt = Number(monthlyDashboardResetMarkers?.[activeMonth]?.resetAt || 0);
     const isCreatedAfterMonthlyReset = r => !monthResetAt || (Date.parse(String(r?.created_at || '')) > monthResetAt);
     const monthStudentPayments = pool.filter(r => r && r.record_type === 'payment' && !r.linked_finance_id && String(r.payment_date || '').slice(0, 7) === activeMonth && isCreatedAfterMonthlyReset(r));
     const monthFinance = financeEntries().filter(r => String(r.tx_date || '').slice(0, 7) === activeMonth && isCreatedAfterMonthlyReset(r));
