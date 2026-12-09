@@ -1748,7 +1748,10 @@
           <section class="panel-box" aria-labelledby="monthly-dash-heading">
             <div class="panel-head">
               <h2 id="monthly-dash-heading"><i data-lucide="bar-chart-3" style="width:18px;height:18px;color:var(--blue)"></i> داشبورد الشهر وأرشيف نهاية الشهر — <span id="month-archive-label"></span></h2>
-              <span id="month-archive-badge" class="count">شهر نشط</span>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span id="month-archive-badge" class="count">شهر نشط</span>
+                <button id="monthly-reset-btn" type="button" class="btn small danger-bg" style="display:none"><i data-lucide="rotate-ccw"></i> تصفير الداشبورد الشهري</button>
+              </div>
             </div>
             <div class="monthly-grid">
               <div class="monthly-card">
@@ -2275,6 +2278,10 @@
               <label for="it-trash-pin">رمز الحذف النهائي من سلة المحذوفات (4 أرقام — الافتراضي 0000)</label>
               <input id="it-trash-pin" type="text" inputmode="numeric" maxlength="4" placeholder="0000">
             </div>
+            <div class="field wide">
+              <label for="it-monthly-reset-pin">رمز تصفير الداشبورد الشهري (4 أرقام — الافتراضي 1212)</label>
+              <input id="it-monthly-reset-pin" type="text" inputmode="numeric" maxlength="4" placeholder="1212" required>
+            </div>
           </div>
 
           <div id="it-settings-error" class="login-error" role="alert"></div>
@@ -2284,6 +2291,29 @@
           </div>
         </form>
       </div>
+    </div>
+  </div>
+
+  <!-- نافذة تصفير الداشبورد الشهري -->
+  <div id="monthly-reset-overlay" class="overlay" role="presentation" style="z-index:145">
+    <div class="dialog" style="width:min(460px,100%)" role="dialog" aria-modal="true" aria-labelledby="monthly-reset-title">
+      <div class="dialog-head">
+        <h2 id="monthly-reset-title"><i data-lucide="rotate-ccw" style="width:18px;height:18px;color:var(--red)"></i> تأكيد تصفير الداشبورد الشهري</h2>
+        <button class="icon-btn" type="button" data-close="monthly-reset-overlay" aria-label="إغلاق"><i data-lucide="x"></i></button>
+      </div>
+      <form id="monthly-reset-form" class="form-body">
+        <p id="monthly-reset-desc" style="margin:0 0 14px;color:var(--red);font-weight:700"></p>
+        <p style="margin:0 0 14px;color:var(--muted);font-size:12.5px;font-weight:700">لن يتم حذف أي حركة مالية أو بيانات أصلية. سيبدأ الداشبورد الحساب من لحظة التصفير، وتظهر أي حركات جديدة بعد ذلك بشكل طبيعي.</p>
+        <div class="field">
+          <label for="monthly-reset-pin-input">أدخل رمز التصفير المكون من 4 أرقام *</label>
+          <input id="monthly-reset-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required autocomplete="off">
+        </div>
+        <div id="monthly-reset-error" class="login-error" role="alert"></div>
+        <div class="form-footer">
+          <button type="button" class="btn" data-close="monthly-reset-overlay">إلغاء</button>
+          <button type="submit" class="btn danger-bg">تأكيد التصفير</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -2350,7 +2380,8 @@
     configuredOnce: false,
     forceShowOnLogin: false,
     itPin: "0101",
-    trashDeletePin: "0000"
+    trashDeletePin: "0000",
+    monthlyResetPin: "1212"
   };
 
   function loadItConfig() {
@@ -2364,7 +2395,8 @@
         configuredOnce: Boolean(parsed?.configuredOnce),
         forceShowOnLogin: Boolean(parsed?.forceShowOnLogin),
         itPin: String(parsed?.itPin || DEFAULT_IT_CONFIG.itPin) || DEFAULT_IT_CONFIG.itPin,
-        trashDeletePin: cleanTrashPin.length === 4 ? cleanTrashPin : DEFAULT_IT_CONFIG.trashDeletePin
+        trashDeletePin: cleanTrashPin.length === 4 ? cleanTrashPin : DEFAULT_IT_CONFIG.trashDeletePin,
+        monthlyResetPin: /^\d{4}$/.test(String(parsed?.monthlyResetPin || '')) ? String(parsed.monthlyResetPin) : DEFAULT_IT_CONFIG.monthlyResetPin
       };
     } catch (_) {
       return { ...DEFAULT_IT_CONFIG };
@@ -2378,10 +2410,71 @@
   }
 
   let itConfig = loadItConfig();
+  let monthlyDashboardResetMarkers = {};
+  let monthlyResetListenerAttached = false;
+
   const getSyncCredentials = () => ({
     email: itConfig.syncEmail || DEFAULT_IT_CONFIG.syncEmail,
     passcode: itConfig.syncPass || DEFAULT_IT_CONFIG.syncPass
   });
+
+  async function loadMonthlyResetPinFromCloud() {
+    if (!dbRef || !cloudAuthReady || !navigator.onLine) return false;
+    try {
+      const snap = await dbRef.child(MONTHLY_RESET_PIN_CLOUD_PATH).once('value');
+      const value = String(snap.val() || '').trim();
+      if (/^\d{4}$/.test(value)) {
+        itConfig.monthlyResetPin = value;
+        saveItConfig(itConfig);
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  async function saveMonthlyResetPinToCloud(pin) {
+    const value = String(pin || '').trim();
+    if (!dbRef || !cloudAuthReady || !navigator.onLine) return false;
+    if (authInstance?.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) return false;
+    if (!/^\d{4}$/.test(value)) return false;
+    try {
+      await dbRef.child(MONTHLY_RESET_PIN_CLOUD_PATH).set(value);
+      const verify = await dbRef.child(MONTHLY_RESET_PIN_CLOUD_PATH).once('value');
+      return String(verify.val() || '').trim() === value;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function attachMonthlyDashboardResetListener() {
+    if (!dbRef || !cloudAuthReady || !navigator.onLine || monthlyResetListenerAttached) return;
+    if (authInstance?.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) return;
+    monthlyResetListenerAttached = true;
+    dbRef.child(MONTHLY_RESET_MARKERS_CLOUD_PATH).on('value', snap => {
+      monthlyDashboardResetMarkers = snap.val() || {};
+      if (isMasterAdmin) refresh();
+    });
+  }
+
+  async function resetMonthlyDashboard(month) {
+    if (!isMasterAdmin || !month) return false;
+    if (!dbRef || !cloudAuthReady || !navigator.onLine) return false;
+    if (authInstance?.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) return false;
+    const resetAt = Date.now();
+    try {
+      const marker = {
+        resetAt,
+        resetBy: MASTER_ADMIN_FIREBASE_UID,
+        updatedAt: new Date(resetAt).toISOString()
+      };
+      await dbRef.child(`${MONTHLY_RESET_MARKERS_CLOUD_PATH}/${month}`).set(marker);
+      monthlyDashboardResetMarkers[month] = marker;
+      refresh();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   const BRANCH_IDS = ['branch_arabi', 'branch_najjar', 'branch_arbil', 'branch_tikrit'];
   const ROLE_KEYS = ['branch_arabi', 'branch_najjar', 'branch_arbil', 'branch_tikrit', 'master_admin'];
@@ -2440,6 +2533,8 @@
   const MASTER_ADMIN_FIREBASE_UID = 'qOZLWpoyLrfG0mjUVeVik8a9hUo1';
   const CREDENTIALS_CLOUD_PATH = 'dar_al_ataa/credentials';
   const IT_PIN_CLOUD_PATH = `${CREDENTIALS_CLOUD_PATH}/_settings/itPin`;
+  const MONTHLY_RESET_PIN_CLOUD_PATH = `${CREDENTIALS_CLOUD_PATH}/_settings/monthlyResetPin`;
+  const MONTHLY_RESET_MARKERS_CLOUD_PATH = `${CREDENTIALS_CLOUD_PATH}/_settings/monthlyDashboardResets`;
 
   function normalizeCredentials(raw) {
     const out = {};
@@ -2833,12 +2928,14 @@
       if (authInstance.currentUser && authInstance.currentUser.email === email) {
         cloudAuthReady = true;
         attachDatabaseListeners();
+        attachMonthlyDashboardResetListener();
         updateSyncBadge();
         return true;
       }
       await authInstance.signInWithEmailAndPassword(email, pass);
       cloudAuthReady = true;
       attachDatabaseListeners();
+      attachMonthlyDashboardResetListener();
       updateSyncBadge();
       return true;
     } catch (_) {
@@ -2990,6 +3087,8 @@
     isMasterAdmin = (activeRole === 'master_admin');
     activeBranchForWrite = BRANCH_IDS.includes(activeRole) ? activeRole : 'branch_arabi';
     document.body.classList.toggle('admin-readonly', isMasterAdmin);
+    const monthlyResetBtn = $('monthly-reset-btn');
+    if (monthlyResetBtn) monthlyResetBtn.style.display = isMasterAdmin ? 'inline-flex' : 'none';
 
     if (isMasterAdmin) {
       $('brand-title').textContent = 'حسابات معهد دار العطاء — الأدمن الرئيسي';
@@ -3152,7 +3251,9 @@
       );
       if (synced) {
         await loadItPinFromCloud();
+        await loadMonthlyResetPinFromCloud();
         await loadCredentialsFromCloud();
+        attachMonthlyDashboardResetListener();
       }
     }
 
@@ -3183,6 +3284,7 @@
     $('it-master-pass').value = appCredentials.master_admin.passcode;
     $('it-new-pin').value = '';
     $('it-trash-pin').value = itConfig.trashDeletePin || '0000';
+    $('it-monthly-reset-pin').value = itConfig.monthlyResetPin || '1212';
 
     $('it-unlock-error').textContent = '';
     $('it-unlock-form').style.display = 'none';
@@ -3208,6 +3310,7 @@
     const masterPass = $('it-master-pass').value;
     const newItPin = $('it-new-pin').value.trim();
     const rawTrashPin = $('it-trash-pin').value.trim();
+    const rawMonthlyResetPin = $('it-monthly-reset-pin').value.trim();
 
     if (
       !syncEmail || !syncPass ||
@@ -3220,6 +3323,11 @@
     if (!/^\d{4}$/.test(rawTrashPin)) {
       $('it-settings-error').textContent = 'رمز الحذف النهائي لسلة المحذوفات يجب أن يتكون من 4 أرقام بالضبط (مثل 0000).';
       $('it-trash-pin').focus();
+      return;
+    }
+    if (!/^\d{4}$/.test(rawMonthlyResetPin)) {
+      $('it-settings-error').textContent = 'رمز تصفير الداشبورد الشهري يجب أن يتكون من 4 أرقام بالضبط (مثل 1212).';
+      $('it-monthly-reset-pin').focus();
       return;
     }
 
@@ -3262,6 +3370,13 @@
         }
         itConfig.itPin = newItPin;
       }
+
+      const monthlyResetPinSaved = await saveMonthlyResetPinToCloud(rawMonthlyResetPin);
+      if (!monthlyResetPinSaved) {
+        $('it-settings-error').textContent = 'تعذر حفظ رمز تصفير الداشبورد الشهري مركزياً في Firebase. لم يتم حفظ التعديلات.';
+        return;
+      }
+      itConfig.monthlyResetPin = rawMonthlyResetPin;
     }
 
     itConfig.syncEmail = syncEmail;
@@ -3269,6 +3384,7 @@
     itConfig.configuredOnce = true;
     itConfig.forceShowOnLogin = showOnLogin;
     itConfig.trashDeletePin = rawTrashPin;
+    itConfig.monthlyResetPin = rawMonthlyResetPin;
     saveItConfig(itConfig);
 
     appCredentials = normalizeCredentials(nextCredentials);
@@ -4124,8 +4240,10 @@
     $('reserve-balance-iqd').textContent = formatCurrency(reserve.IQD, 'IQD');
     $('reserve-balance-usd').textContent = formatCurrency(reserve.USD, 'USD');
 
-    const monthStudentPayments = pool.filter(r => r && r.record_type === 'payment' && !r.linked_finance_id && String(r.payment_date || '').slice(0, 7) === activeMonth);
-    const monthFinance = financeEntries().filter(r => String(r.tx_date || '').slice(0, 7) === activeMonth);
+    const monthResetAt = isMasterAdmin ? Number(monthlyDashboardResetMarkers?.[activeMonth]?.resetAt || 0) : 0;
+    const isCreatedAfterMonthlyReset = r => !monthResetAt || (Date.parse(String(r?.created_at || '')) > monthResetAt);
+    const monthStudentPayments = pool.filter(r => r && r.record_type === 'payment' && !r.linked_finance_id && String(r.payment_date || '').slice(0, 7) === activeMonth && isCreatedAfterMonthlyReset(r));
+    const monthFinance = financeEntries().filter(r => String(r.tx_date || '').slice(0, 7) === activeMonth && isCreatedAfterMonthlyReset(r));
 
     const monthIncome = {IQD:0, USD:0};
     const monthGeneralExpense = {IQD:0, USD:0};
@@ -4899,6 +5017,40 @@
   $('it-admin-btn').onclick = openItAdminDialog;
   $('it-unlock-form').addEventListener('submit', handleItUnlockSubmit);
   $('it-settings-form').addEventListener('submit', handleItSettingsSubmit);
+  $('monthly-reset-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!isMasterAdmin) return;
+    itConfig = loadItConfig();
+    if (isFirebaseConfigured() && authInstance && navigator.onLine) {
+      await ensureCloudSyncAuth(
+        currentSession?.syncEmail || getSyncCredentials().email,
+        currentSession?.syncPass || getSyncCredentials().passcode
+      );
+      await loadMonthlyResetPinFromCloud();
+    }
+    const enteredPin = $('monthly-reset-pin-input').value.trim();
+    if (enteredPin !== itConfig.monthlyResetPin) {
+      $('monthly-reset-error').textContent = 'رمز تصفير الداشبورد الشهري غير صحيح.';
+      $('monthly-reset-pin-input').focus();
+      return;
+    }
+    const ok = await resetMonthlyDashboard(activeMonth);
+    if (!ok) {
+      $('monthly-reset-error').textContent = 'تعذر حفظ عملية التصفير مركزياً. تأكد من اتصال Firebase.';
+      return;
+    }
+    close('monthly-reset-overlay');
+    $('monthly-reset-pin-input').value = '';
+    $('monthly-reset-error').textContent = '';
+    notify(`تم تصفير الداشبورد الشهري لشهر ${activeMonth} دون حذف أي بيانات أصلية.`);
+  });
+  $('monthly-reset-btn').onclick = () => {
+    if (!isMasterAdmin) return;
+    $('monthly-reset-form').reset();
+    $('monthly-reset-error').textContent = '';
+    $('monthly-reset-desc').textContent = `سيتم تصفير داشبورد الشهر المحدد: ${monthLabel(activeMonth)}. هل تريد المتابعة؟`;
+    open('monthly-reset-overlay');
+  };
   $('credentials-btn').onclick = openCredentialsDialog;
   $('credentials-form').addEventListener('submit', handleCredentialsSubmit);
   $('cred-show-passcode').addEventListener('change', e => {
