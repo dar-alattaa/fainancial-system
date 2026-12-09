@@ -2043,6 +2043,100 @@
     </div>
   </div>
 
+  <div id="finance-overlay" class="overlay" role="presentation">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="finance-dialog-title">
+      <div class="dialog-head">
+        <h2 id="finance-dialog-title">إضافة حركة مالية</h2>
+        <button class="icon-btn" type="button" data-close="finance-overlay" aria-label="إغلاق"><i data-lucide="x"></i></button>
+      </div>
+      <form id="finance-form" class="form-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="tx-type">نوع الحركة *</label>
+            <select id="tx-type" required>
+              <option value="income">وارد (إيصال قبض)</option>
+              <option value="expense">مصروف (إيصال صرف)</option>
+              <option value="salary">راتب (إيصال راتب)</option>
+              <option value="reserve_deposit">إيداع في خزانة الاحتياطي</option>
+            </select>
+          </div>
+          <div class="field" id="tx-income-category-field">
+            <label for="tx-income-category">نوع وصل القبض *</label>
+            <select id="tx-income-category">
+              <option value="تشخيص">تشخيص</option>
+              <option value="أقساط">أقساط</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </div>
+          <div class="field" id="tx-student-name-field">
+            <label for="tx-student-name">اسم الطالب *</label>
+            <input id="tx-student-name" list="students-datalist" maxlength="140" placeholder="اختر أو اكتب اسم الطالب">
+            <datalist id="students-datalist"></datalist>
+            <p id="tx-student-hint" class="hint" style="display:none"></p>
+          </div>
+          <div class="field"><label for="tx-date">التاريخ *</label><input id="tx-date" type="date" required></div>
+          <div class="field wide">
+            <label id="tx-amount-label" for="tx-amount">المبلغ وتحديد العملة *</label>
+            <div class="amount-currency-row">
+              <input id="tx-amount" type="number" min="0.01" step="0.01" required placeholder="أدخل المبلغ">
+              <select id="tx-currency" required aria-label="تحديد العملة (دولار أو دينار)">
+                <option value="IQD">دينار عراقي (IQD)</option>
+                <option value="USD">دولار أمريكي ($)</option>
+              </select>
+            </div>
+            <p id="tx-currency-hint" class="hint">اختر عملة الدفع الفعلية (دولار $ أو دينار IQD) بجانب خانة المبلغ لمنع التباس المطابقة.</p>
+          </div>
+          <div class="field" id="tx-beneficiary-field" style="display:none">
+            <label for="tx-beneficiary">صُرف للسيد / السيدة *</label>
+            <input id="tx-beneficiary" maxlength="140" placeholder="اسم المستفيد من الصرف">
+          </div>
+          <div class="field wide"><label id="tx-title-label" for="tx-title">وذلك عن (البيان) *</label><input id="tx-title" required maxlength="180"></div>
+
+          <div id="salary-adjust-box" class="salary-box" style="display:none">
+            <div class="salary-box-title">تسويات الراتب (مكافأة / خصم)</div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="tx-bonus">مبلغ المكافأة</label>
+                <input id="tx-bonus" type="number" min="0" step="0.01" value="0">
+              </div>
+              <div class="field">
+                <label for="tx-deduction">مبلغ الخصم</label>
+                <input id="tx-deduction" type="number" min="0" step="0.01" value="0">
+              </div>
+              <div class="field wide">
+                <label for="tx-adjust-note">ملاحظة المكافأة أو الخصم</label>
+                <input id="tx-adjust-note" maxlength="250" placeholder="مثال: مكافأة التزام أو خصم غياب / سلفة...">
+              </div>
+            </div>
+            <div id="salary-net-preview" class="net-salary-preview">صافي الراتب المستحق: 0.00</div>
+          </div>
+
+          <div class="field" id="tx-source-field">
+            <label for="tx-source">مصدر الصرف (للمصاريف والرواتب)</label>
+            <select id="tx-source">
+              <option value="general">الصندوق العام</option>
+              <option value="reserve">خزانة الاحتياطي</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tx-method">طريقة الدفع / القبض</label>
+            <select id="tx-method"><option value="نقدًا">نقدًا</option><option value="تحويل بنكي">تحويل بنكي</option><option>بطاقة</option><option>أخرى</option></select>
+          </div>
+          <div class="field">
+            <label for="tx-ref">رقم الإيصال المتسلسل *</label>
+            <input id="tx-ref" maxlength="80">
+            <p id="tx-ref-hint" class="hint">يُولَّد تلقائياً بشكل متسلسل للوارد والمصروف والرواتب.</p>
+          </div>
+          <div class="field wide"><label for="tx-notes">ملاحظات</label><textarea id="tx-notes" maxlength="1000"></textarea></div>
+        </div>
+        <div class="form-footer">
+          <button type="button" class="btn" data-close="finance-overlay">إلغاء</button>
+          <button type="submit" class="btn primary">حفظ الحركة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="receipt-overlay"<div id="receipt-overlay" class="overlay" role="presentation">
     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="receipt-dialog-title">
       <div class="dialog-head">
