@@ -3698,8 +3698,15 @@
         if (saveBtn) saveBtn.disabled = false;
         return;
       }
+      // إذا تأخرت تهيئة Firebase قليلاً، نحاول تهيئتها الآن بدلاً من إيقاف الحفظ مباشرة.
+      if (navigator.onLine && (!authInstance || !dbRef)) {
+        initFirebaseCore();
+        await new Promise(resolve => setTimeout(resolve, 700));
+      }
       if (!isFirebaseConfigured() || !authInstance || !dbRef || !navigator.onLine) {
-        status.textContent = 'لم يتم الحفظ: Firebase غير متصل أو غير مهيأ على هذا الجهاز.';
+        status.textContent = lastCredentialsCloudError
+          ? `لم يتم الحفظ: ${lastCredentialsCloudError}`
+          : 'لم يتم الحفظ: تعذر تهيئة Firebase على هذا الجهاز.';
         if (saveBtn) saveBtn.disabled = false;
         return;
       }
