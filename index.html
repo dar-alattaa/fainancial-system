@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#167b6b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="حسابات المعهد">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <title>حسابات معهد دار العطاء</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -839,6 +846,36 @@
       border-color: var(--navy);
     }
 
+    .employee-due-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .employee-due-box input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--green);
+      margin: 0;
+    }
+
+    .employee-due-count {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid #f2c4c4;
+      border-radius: 99px;
+      padding: 2px 8px;
+      font-size: 11px;
+    }
+
     .employee-list-collapsed-note {
       padding: 14px;
       border: 1px dashed var(--line);
@@ -880,20 +917,9 @@
       flex-wrap: wrap;
     }
 
-    .identity { display: flex; gap: 12px; align-items: center; }
-
-    .avatar {
-      width: 46px;
-      height: 46px;
-      border-radius: 13px;
-      background: var(--green-soft);
-      color: var(--green);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 18px;
-      flex-shrink: 0;
-    }
+    .identity { display: flex; gap: 12px; align-items: center; flex-direction: row-reverse; text-align: right; flex: 1; justify-content: flex-end; }
+    .identity > div:last-child { min-width: 0; }
+    .identity h3, .identity p { text-align: right; direction: rtl; }
 
     .student h3 { margin: 0; font-size: 17px; font-weight: 800; }
     .student p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
@@ -1750,7 +1776,7 @@
               <h2 id="monthly-dash-heading"><i data-lucide="bar-chart-3" style="width:18px;height:18px;color:var(--blue)"></i> داشبورد الشهر وأرشيف نهاية الشهر — <span id="month-archive-label"></span></h2>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                 <span id="month-archive-badge" class="count">شهر نشط</span>
-                <button id="monthly-reset-btn" type="button" class="btn small danger-bg" style="display:none"><i data-lucide="rotate-ccw"></i> تصفير الداشبورد الشهري</button>
+                <button id="reset-month-dashboard-btn" class="btn small gold" type="button" style="display:none"><i data-lucide="rotate-ccw"></i> تصفير الداشبورد الشهري (IT)</button>
               </div>
             </div>
             <div class="monthly-grid">
@@ -1793,24 +1819,26 @@
             </div>
             <div class="employee-toolbar">
               <input id="employee-search-input" type="search" class="employee-search-input" aria-label="بحث باسم الموظف" placeholder="ابحث باسم الموظف أو المسمى الوظيفي...">
+              <label class="employee-due-box" title="إظهار الموظفين الذين حان موعد راتبهم ولم يُصرف راتبهم لهذا الشهر">
+                <input id="employee-due-only" type="checkbox">
+                <span>المستحقون فقط</span>
+                <span id="employee-due-count" class="employee-due-count">0</span>
+              </label>
             </div>
             <div id="employee-list"></div>
           </section>
 
           <section id="finance-section" class="panel-box" style="display:none" aria-labelledby="finance-heading">
             <div class="panel-head">
-              <h2 id="finance-heading"><i data-lucide="receipt" style="width:18px;height:18px;color:var(--green)"></i> سجل الحركات المالية — <span id="finance-date-label"></span></h2>
+              <h2 id="finance-heading"><i data-lucide="receipt" style="width:18px;height:18px;color:var(--green)"></i> الحركات وتفاصيلها — <span id="finance-date-label"></span></h2>
               <div class="row-actions">
-                <select id="finance-type-filter" class="date-picker" aria-label="تصفية حسب نوع الحركة">
+                <select id="finance-type-filter" class="date-picker" aria-label="البحث في الحركات حسب النوع">
                   <option value="">جميع الحركات</option>
                   <option value="income">الوارد (إيصالات القبض)</option>
                   <option value="expense">المصروفات (إيصالات الصرف)</option>
                   <option value="salary">الرواتب (إيصالات الرواتب)</option>
-                  <option value="reserve_deposit">إيداعات الاحتياطي</option>
+                  <option value="reserve_deposit">الاحتياطي</option>
                 </select>
-                <button id="quick-income-btn" class="btn small primary write-only" type="button">+ وارد</button>
-                <button id="quick-expense-btn" class="btn small write-only" type="button">+ مصروف</button>
-                <button id="quick-salary-btn" class="btn small gold write-only" type="button">+ راتب</button>
               </div>
             </div>
             <div id="finance-list"></div>
@@ -1964,11 +1992,11 @@
           </div>
           <div class="field"><label for="installment-count">عدد الأقساط *</label><input id="installment-count" type="number" min="1" step="1" required></div>
           <div class="field">
-            <label for="due-date">تاريخ استحقاق دفع القسط من كل شهر (تاريخ التسجيل) *</label>
-            <input id="due-date" type="date" required>
+            <label for="due-day-input">يوم استحقاق دفع القسط من كل شهر *</label>
+            <input id="due-day-input" type="number" min="1" max="31" step="1" required placeholder="مثال: 19">
           </div>
           <div class="field wide">
-            <p id="due-day-preview" class="hint">يُثبّت يوم الاستحقاق الشهري تلقائياً بنفس يوم تسجيل الطالب لتنبيهك عند حلول موعد الدفع في كل شهر.</p>
+            <p id="due-day-preview" class="hint">حدد يوم استحقاق القسط من كل شهر، مثل يوم 19. لا يتم حفظ تاريخ تسجيل الطالب.</p>
           </div>
           <div class="field wide"><label for="student-notes">ملاحظات</label><textarea id="student-notes" maxlength="1000"></textarea></div>
         </div>
@@ -2015,135 +2043,7 @@
     </div>
   </div>
 
-  <div id="payment-overlay" class="overlay" role="presentation">
-    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="payment-dialog-title">
-      <div class="dialog-head">
-        <h2 id="payment-dialog-title">إضافة دفعة جديدة</h2>
-        <button class="icon-btn" type="button" data-close="payment-overlay" aria-label="إغلاق"><i data-lucide="x"></i></button>
-      </div>
-      <form id="payment-form" class="form-body">
-        <p id="payment-student-name" style="margin:0 0 17px;color:var(--green);font-weight:800"></p>
-        <div class="form-grid">
-          <div class="field wide">
-            <label for="payment-amount">المبلغ المدفوع والعملة *</label>
-            <div class="amount-currency-row">
-              <input id="payment-amount" type="number" min="0.01" step="0.01" required aria-label="المبلغ المدفوع">
-              <select id="payment-currency" aria-label="عملة الدفعة">
-                <option value="IQD">دينار عراقي (IQD)</option>
-                <option value="USD">دولار أمريكي ($)</option>
-              </select>
-            </div>
-          </div>
-          <div class="field"><label for="payment-date">تاريخ الدفعة *</label><input id="payment-date" type="date" required></div>
-          <div class="field">
-            <label for="payment-method">طريقة الدفع</label>
-            <select id="payment-method"><option value="">غير محددة</option><option>نقدًا</option><option>تحويل بنكي</option><option>بطاقة</option><option>أخرى</option></select>
-          </div>
-          <div class="field"><label for="receipt-number">رقم الإيصال</label><input id="receipt-number" maxlength="80"></div>
-          <div class="field wide"><label for="payment-notes">ملاحظات الدفعة</label><textarea id="payment-notes" maxlength="1000"></textarea></div>
-        </div>
-        <div class="form-footer">
-          <button type="button" class="btn" data-close="payment-overlay">إلغاء</button>
-          <button type="submit" class="btn primary">حفظ الدفعة</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="finance-overlay" class="overlay" role="presentation">
-    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="finance-dialog-title">
-      <div class="dialog-head">
-        <h2 id="finance-dialog-title">إضافة حركة مالية</h2>
-        <button class="icon-btn" type="button" data-close="finance-overlay" aria-label="إغلاق"><i data-lucide="x"></i></button>
-      </div>
-      <form id="finance-form" class="form-body">
-        <div class="form-grid">
-          <div class="field">
-            <label for="tx-type">نوع الحركة *</label>
-            <select id="tx-type" required>
-              <option value="income">وارد (إيصال قبض)</option>
-              <option value="expense">مصروف (إيصال صرف)</option>
-              <option value="salary">راتب (إيصال راتب)</option>
-              <option value="reserve_deposit">إيداع في خزانة الاحتياطي</option>
-            </select>
-          </div>
-          <div class="field" id="tx-income-category-field">
-            <label for="tx-income-category">نوع وصل القبض *</label>
-            <select id="tx-income-category">
-              <option value="تشخيص">تشخيص</option>
-              <option value="أقساط">أقساط</option>
-            </select>
-          </div>
-          <div class="field" id="tx-student-name-field">
-            <label for="tx-student-name">اسم الطالب *</label>
-            <input id="tx-student-name" list="students-datalist" maxlength="140" placeholder="اختر أو اكتب اسم الطالب">
-            <datalist id="students-datalist"></datalist>
-            <p id="tx-student-hint" class="hint" style="display:none"></p>
-          </div>
-          <div class="field"><label for="tx-date">التاريخ *</label><input id="tx-date" type="date" required></div>
-          <div class="field wide">
-            <label id="tx-amount-label" for="tx-amount">المبلغ وتحديد العملة *</label>
-            <div class="amount-currency-row">
-              <input id="tx-amount" type="number" min="0.01" step="0.01" required placeholder="أدخل المبلغ">
-              <select id="tx-currency" required aria-label="تحديد العملة (دولار أو دينار)">
-                <option value="IQD">دينار عراقي (IQD)</option>
-                <option value="USD">دولار أمريكي ($)</option>
-              </select>
-            </div>
-            <p id="tx-currency-hint" class="hint">اختر عملة الدفع الفعلية (دولار $ أو دينار IQD) بجانب خانة المبلغ لمنع التباس المطابقة.</p>
-          </div>
-          <div class="field" id="tx-beneficiary-field" style="display:none">
-            <label for="tx-beneficiary">صُرف للسيد / السيدة *</label>
-            <input id="tx-beneficiary" maxlength="140" placeholder="اسم المستفيد من الصرف">
-          </div>
-          <div class="field wide"><label id="tx-title-label" for="tx-title">وذلك عن (البيان) *</label><input id="tx-title" required maxlength="180"></div>
-
-          <div id="salary-adjust-box" class="salary-box" style="display:none">
-            <div class="salary-box-title">تسويات الراتب (مكافأة / خصم)</div>
-            <div class="form-grid">
-              <div class="field">
-                <label for="tx-bonus">مبلغ المكافأة</label>
-                <input id="tx-bonus" type="number" min="0" step="0.01" value="0">
-              </div>
-              <div class="field">
-                <label for="tx-deduction">مبلغ الخصم</label>
-                <input id="tx-deduction" type="number" min="0" step="0.01" value="0">
-              </div>
-              <div class="field wide">
-                <label for="tx-adjust-note">ملاحظة المكافأة أو الخصم</label>
-                <input id="tx-adjust-note" maxlength="250" placeholder="مثال: مكافأة التزام أو خصم غياب / سلفة...">
-              </div>
-            </div>
-            <div id="salary-net-preview" class="net-salary-preview">صافي الراتب المستحق: 0.00</div>
-          </div>
-
-          <div class="field" id="tx-source-field">
-            <label for="tx-source">مصدر الصرف (للمصاريف والرواتب)</label>
-            <select id="tx-source">
-              <option value="general">الصندوق العام</option>
-              <option value="reserve">خزانة الاحتياطي</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="tx-method">طريقة الدفع / القبض</label>
-            <select id="tx-method"><option value="نقدًا">نقدًا</option><option value="تحويل بنكي">تحويل بنكي</option><option>بطاقة</option><option>أخرى</option></select>
-          </div>
-          <div class="field">
-            <label for="tx-ref">رقم الإيصال المتسلسل *</label>
-            <input id="tx-ref" maxlength="80">
-            <p id="tx-ref-hint" class="hint">يُولَّد تلقائياً بشكل متسلسل للوارد والمصروف والرواتب.</p>
-          </div>
-          <div class="field wide"><label for="tx-notes">ملاحظات</label><textarea id="tx-notes" maxlength="1000"></textarea></div>
-        </div>
-        <div class="form-footer">
-          <button type="button" class="btn" data-close="finance-overlay">إلغاء</button>
-          <button type="submit" class="btn primary">حفظ الحركة</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="receipt-overlay" class="overlay" role="presentation">
+  <div id="receipt-overlay"<div id="receipt-overlay" class="overlay" role="presentation">
     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="receipt-dialog-title">
       <div class="dialog-head">
         <h2 id="receipt-dialog-title">إيصال معهد دار العطاء (نسختان A4)</h2>
@@ -2188,7 +2088,7 @@
       </div>
       <div class="form-body">
         <form id="it-unlock-form">
-          <p class="hint" style="margin-bottom:12px;font-weight:700;color:var(--navy)">هذا القسم مخصص لمسؤول الـ IT فقط للتحكم بإظهار/إخفاء المزامنة السحابية وتعديل بيانات الدخول لجميع الفروع والأدمن.</p>
+          <p class="hint" style="margin-bottom:12px;font-weight:700;color:var(--navy)">هذا القسم مخصص لمسؤول الـ IT فقط للتحكم بالمزامنة وإدارة بيانات الدخول لجميع الفروع والأدمن. الحسابات العادية لا يمكنها تعديل إلا بيانات حسابها الخاص.</p>
           <div class="field">
             <label for="it-pin-input">أدخل رمز دخول الـ IT *</label>
             <input id="it-pin-input" type="password" maxlength="40" required placeholder="••••" autocomplete="off">
@@ -2274,13 +2174,18 @@
               <label for="it-new-pin">تغيير رمز دخول لوحة الـ IT (اتركه فارغاً للإبقاء على الحالي)</label>
               <input id="it-new-pin" type="password" maxlength="40" placeholder="رمز IT جديد (اختياري)">
             </div>
+            <div class="field wide" style="border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(22,123,107,.045)">
+              <label for="it-monthly-reset-pin">رمز تصفير الداشبورد الشهري</label>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <input id="it-monthly-reset-pin" type="password" inputmode="numeric" maxlength="20" placeholder="1212" style="flex:1;min-width:180px">
+                <button id="it-save-monthly-reset-pin-btn" type="button" class="btn small navy">حفظ رمز التصفير فقط</button>
+              </div>
+              <small style="display:block;margin-top:6px;color:var(--muted)">الرمز الافتراضي هو 1212. هذا الرمز مستقل عن رمز دخول الـ IT.</small>
+              <div id="it-monthly-reset-pin-status" class="hint" style="margin-top:6px"></div>
+            </div>
             <div class="field wide">
               <label for="it-trash-pin">رمز الحذف النهائي من سلة المحذوفات (4 أرقام — الافتراضي 0000)</label>
               <input id="it-trash-pin" type="text" inputmode="numeric" maxlength="4" placeholder="0000">
-            </div>
-            <div class="field wide">
-              <label for="it-monthly-reset-pin">رمز تصفير الداشبورد الشهري (4 أرقام — الافتراضي 1212)</label>
-              <input id="it-monthly-reset-pin" type="text" inputmode="numeric" maxlength="4" placeholder="1212" required>
             </div>
           </div>
 
@@ -2295,23 +2200,24 @@
   </div>
 
   <!-- نافذة تصفير الداشبورد الشهري -->
-  <div id="monthly-reset-overlay" class="overlay" role="presentation" style="z-index:145">
+  <div id="monthly-reset-overlay" class="overlay" role="presentation" style="z-index:160">
     <div class="dialog" style="width:min(460px,100%)" role="dialog" aria-modal="true" aria-labelledby="monthly-reset-title">
       <div class="dialog-head">
-        <h2 id="monthly-reset-title"><i data-lucide="rotate-ccw" style="width:18px;height:18px;color:var(--red)"></i> تأكيد تصفير الداشبورد الشهري</h2>
+        <h2 id="monthly-reset-title"><i data-lucide="rotate-ccw" style="width:18px;height:18px;vertical-align:middle;color:var(--gold)"></i> تصفير الداشبورد الشهري</h2>
         <button class="icon-btn" type="button" data-close="monthly-reset-overlay" aria-label="إغلاق"><i data-lucide="x"></i></button>
       </div>
       <form id="monthly-reset-form" class="form-body">
-        <p id="monthly-reset-desc" style="margin:0 0 14px;color:var(--red);font-weight:700"></p>
-        <p style="margin:0 0 14px;color:var(--muted);font-size:12.5px;font-weight:700">لن يتم حذف أي حركة مالية أو بيانات أصلية. سيبدأ الداشبورد الحساب من لحظة التصفير، وتظهر أي حركات جديدة بعد ذلك بشكل طبيعي.</p>
+        <div class="hint" style="margin-bottom:12px">
+          سيتم تصفير أرقام الداشبورد للشهر <strong id="monthly-reset-month-label"></strong> فقط، دون حذف أي حركة أو دفعة أو سجل.
+        </div>
         <div class="field">
-          <label for="monthly-reset-pin-input">أدخل رمز التصفير المكون من 4 أرقام *</label>
-          <input id="monthly-reset-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required autocomplete="off">
+          <label for="monthly-reset-pin-input">رمز التصفير</label>
+          <input id="monthly-reset-pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="أدخل رمز التصفير" required>
         </div>
         <div id="monthly-reset-error" class="login-error" role="alert"></div>
         <div class="form-footer">
           <button type="button" class="btn" data-close="monthly-reset-overlay">إلغاء</button>
-          <button type="submit" class="btn danger-bg">تأكيد التصفير</button>
+          <button type="submit" class="btn gold">تأكيد التصفير</button>
         </div>
       </form>
     </div>
@@ -2380,8 +2286,8 @@
     configuredOnce: false,
     forceShowOnLogin: false,
     itPin: "0101",
-    trashDeletePin: "0000",
-    monthlyResetPin: "1212"
+    monthlyDashboardResetPin: "1212",
+    trashDeletePin: "0000"
   };
 
   function loadItConfig() {
@@ -2395,8 +2301,8 @@
         configuredOnce: Boolean(parsed?.configuredOnce),
         forceShowOnLogin: Boolean(parsed?.forceShowOnLogin),
         itPin: String(parsed?.itPin || DEFAULT_IT_CONFIG.itPin) || DEFAULT_IT_CONFIG.itPin,
-        trashDeletePin: cleanTrashPin.length === 4 ? cleanTrashPin : DEFAULT_IT_CONFIG.trashDeletePin,
-        monthlyResetPin: /^\d{4}$/.test(String(parsed?.monthlyResetPin || '')) ? String(parsed.monthlyResetPin) : DEFAULT_IT_CONFIG.monthlyResetPin
+        monthlyDashboardResetPin: String(parsed?.monthlyDashboardResetPin || DEFAULT_IT_CONFIG.monthlyDashboardResetPin).replace(/\D/g, '').slice(0, 20) || DEFAULT_IT_CONFIG.monthlyDashboardResetPin,
+        trashDeletePin: cleanTrashPin.length === 4 ? cleanTrashPin : DEFAULT_IT_CONFIG.trashDeletePin
       };
     } catch (_) {
       return { ...DEFAULT_IT_CONFIG };
@@ -2410,84 +2316,10 @@
   }
 
   let itConfig = loadItConfig();
-  let monthlyDashboardResetMarkers = {};
-  let monthlyResetListenerAttached = false;
-
   const getSyncCredentials = () => ({
     email: itConfig.syncEmail || DEFAULT_IT_CONFIG.syncEmail,
     passcode: itConfig.syncPass || DEFAULT_IT_CONFIG.syncPass
   });
-
-  async function loadMonthlyResetPinFromCloud() {
-    if (!dbRef || !cloudAuthReady || !navigator.onLine) return false;
-    try {
-      const snap = await dbRef.child(MONTHLY_RESET_PIN_CLOUD_PATH).once('value');
-      const value = String(snap.val() || '').trim();
-      if (/^\d{4}$/.test(value)) {
-        itConfig.monthlyResetPin = value;
-        saveItConfig(itConfig);
-        return true;
-      }
-    } catch (_) {}
-    return false;
-  }
-
-  async function saveMonthlyResetPinToCloud(pin) {
-    const value = String(pin || '').trim();
-    if (!dbRef || !cloudAuthReady || !navigator.onLine) return false;
-    if (authInstance?.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) return false;
-    if (!/^\d{4}$/.test(value)) return false;
-    try {
-      await dbRef.child(MONTHLY_RESET_PIN_CLOUD_PATH).set(value);
-      const verify = await dbRef.child(MONTHLY_RESET_PIN_CLOUD_PATH).once('value');
-      return String(verify.val() || '').trim() === value;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  function attachMonthlyDashboardResetListener() {
-    if (!dbRef || !cloudAuthReady || !navigator.onLine || monthlyResetListenerAttached) return;
-    const listenerPath = isMasterAdmin
-      ? MONTHLY_RESET_MARKERS_CLOUD_PATH
-      : `${CREDENTIALS_CLOUD_PATH}/${activeBranchForWrite}/monthlyDashboardReset`;
-    monthlyResetListenerAttached = true;
-    dbRef.child(listenerPath).on('value', snap => {
-      if (isMasterAdmin) {
-        monthlyDashboardResetMarkers = snap.val() || {};
-      } else {
-        const value = snap.val() || {};
-        monthlyDashboardResetMarkers = value && value.month
-          ? { [value.month]: value }
-          : value;
-      }
-      refresh();
-    });
-  }
-
-  async function resetMonthlyDashboard(month) {
-    if (!isMasterAdmin || !month) return false;
-    if (!dbRef || !cloudAuthReady || !navigator.onLine) return false;
-    if (authInstance?.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) return false;
-    const resetAt = Date.now();
-    try {
-      const marker = {
-        month,
-        resetAt,
-        resetBy: MASTER_ADMIN_FIREBASE_UID,
-        updatedAt: new Date(resetAt).toISOString()
-      };
-      await dbRef.child(`${MONTHLY_RESET_MARKERS_CLOUD_PATH}/${month}`).set(marker);
-      await Promise.all(BRANCH_IDS.map(branchId =>
-        dbRef.child(`${CREDENTIALS_CLOUD_PATH}/${branchId}/monthlyDashboardReset`).set(marker)
-      ));
-      monthlyDashboardResetMarkers[month] = marker;
-      refresh();
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
 
   const BRANCH_IDS = ['branch_arabi', 'branch_najjar', 'branch_arbil', 'branch_tikrit'];
   const ROLE_KEYS = ['branch_arabi', 'branch_najjar', 'branch_arbil', 'branch_tikrit', 'master_admin'];
@@ -2508,6 +2340,8 @@
 
   const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const CREDENTIALS_STORAGE_KEY = 'dar_al_ataa_role_credentials_v2';
+  const CREDENTIALS_CLOUD_PATH = 'dar_al_ataa/credentials';
+  const MASTER_ADMIN_FIREBASE_UID = 'qOZLWpoyLrfG0mjUVeVik8a9hUo1';
   const SESSION_KEY = 'dar_al_ataa_role_session_v2';
   const PENDING_SYNC_KEY = 'dar_al_ataa_pending_sync_v1';
   const DELETE_PIN = '0101';
@@ -2543,90 +2377,119 @@
     } catch (_) {}
   }
 
-  const MASTER_ADMIN_FIREBASE_UID = 'qOZLWpoyLrfG0mjUVeVik8a9hUo1';
-  const CREDENTIALS_CLOUD_PATH = 'dar_al_ataa/credentials';
-  const IT_PIN_CLOUD_PATH = `${CREDENTIALS_CLOUD_PATH}/_settings/itPin`;
-  const MONTHLY_RESET_PIN_CLOUD_PATH = `${CREDENTIALS_CLOUD_PATH}/_settings/monthlyResetPin`;
-  const MONTHLY_RESET_MARKERS_CLOUD_PATH = `${CREDENTIALS_CLOUD_PATH}/_settings/monthlyDashboardResets`;
-
-  function normalizeCredentials(raw) {
+  function normalizeCredentials(value) {
     const out = {};
     for (const role of ROLE_KEYS) {
       out[role] = {
-        username: String(raw?.[role]?.username || DEFAULT_CREDENTIALS[role].username).trim() || DEFAULT_CREDENTIALS[role].username,
-        passcode: String(raw?.[role]?.passcode || DEFAULT_CREDENTIALS[role].passcode) || DEFAULT_CREDENTIALS[role].passcode
+        username: String(value?.[role]?.username || DEFAULT_CREDENTIALS[role].username).trim() || DEFAULT_CREDENTIALS[role].username,
+        passcode: String(value?.[role]?.passcode || DEFAULT_CREDENTIALS[role].passcode) || DEFAULT_CREDENTIALS[role].passcode
       };
     }
     return out;
   }
 
+  let appCredentials = loadCredentials();
+  let cloudCredentialsReady = false;
+  let cloudCredentialsListenerAttached = false;
+  let lastCredentialsCloudError = '';
+  let credentialsCloudLastAction = '';
+
   async function loadCredentialsFromCloud() {
     if (!dbRef || !cloudAuthReady || !navigator.onLine) return false;
     try {
-      const snap = await dbRef.child(CREDENTIALS_CLOUD_PATH).once('value');
-      const value = snap.val();
-      if (!value || typeof value !== 'object') return false;
-      const clean = normalizeCredentials(value);
-      appCredentials = clean;
-      saveCredentials(clean);
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  async function saveCredentialsToCloud(nextCreds) {
-    if (!dbRef || !cloudAuthReady || !navigator.onLine) return false;
-    if (authInstance?.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) return false;
-    try {
-      const clean = normalizeCredentials(nextCreds);
-      for (const role of ROLE_KEYS) {
-        await dbRef.child(`${CREDENTIALS_CLOUD_PATH}/${role}`).set(clean[role]);
-      }
-      const verify = await dbRef.child(CREDENTIALS_CLOUD_PATH).once('value');
-      const saved = normalizeCredentials(verify.val());
-      for (const role of ROLE_KEYS) {
-        if (saved[role].username !== clean[role].username || saved[role].passcode !== clean[role].passcode) {
-          return false;
+      if (isMasterAdmin) {
+        const snap = await dbRef.child(CREDENTIALS_CLOUD_PATH).once('value');
+        const value = snap.val();
+        if (value && typeof value === 'object') {
+          appCredentials = normalizeCredentials(value);
+          saveCredentials(appCredentials);
+          cloudCredentialsReady = true;
+          return true;
         }
+        if (authInstance?.currentUser?.uid === MASTER_ADMIN_FIREBASE_UID) {
+          await dbRef.child(CREDENTIALS_CLOUD_PATH).set(normalizeCredentials(appCredentials));
+          cloudCredentialsReady = true;
+          return true;
+        }
+        return false;
       }
-      appCredentials = clean;
-      saveCredentials(clean);
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
 
-  async function loadItPinFromCloud() {
-    if (!dbRef || !cloudAuthReady || !navigator.onLine) return false;
-    try {
-      const snap = await dbRef.child(IT_PIN_CLOUD_PATH).once('value');
-      const value = String(snap.val() || '').trim();
-      if (value.length >= 4) {
-        itConfig.itPin = value;
-        saveItConfig(itConfig);
+      // الفرع يقرأ حسابه فقط، وليس كل بيانات حسابات الدخول.
+      if (!BRANCH_IDS.includes(activeBranchForWrite)) return false;
+      const branchSnap = await dbRef.child(`${CREDENTIALS_CLOUD_PATH}/${activeBranchForWrite}`).once('value');
+      const branchValue = branchSnap.val();
+      if (branchValue && typeof branchValue === 'object') {
+        appCredentials[activeBranchForWrite] = {
+          username: String(branchValue.username || DEFAULT_CREDENTIALS[activeBranchForWrite].username).trim(),
+          passcode: String(branchValue.passcode || DEFAULT_CREDENTIALS[activeBranchForWrite].passcode)
+        };
+        saveCredentials(appCredentials);
+        cloudCredentialsReady = true;
         return true;
       }
     } catch (_) {}
     return false;
   }
 
-  async function saveItPinToCloud(pin) {
-    const value = String(pin || '').trim();
-    if (!dbRef || !cloudAuthReady || !navigator.onLine) return false;
-    if (authInstance?.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) return false;
-    if (value.length < 4) return false;
+  function attachCredentialsListener() {
+    if (!dbRef || !cloudAuthReady || cloudCredentialsListenerAttached) return;
+    cloudCredentialsListenerAttached = true;
+    const path = isMasterAdmin
+      ? CREDENTIALS_CLOUD_PATH
+      : `${CREDENTIALS_CLOUD_PATH}/${activeBranchForWrite}`;
+    dbRef.child(path).on('value', snap => {
+      const value = snap.val();
+      if (!value || typeof value !== 'object') return;
+      if (isMasterAdmin) {
+        appCredentials = normalizeCredentials(value);
+      } else if (BRANCH_IDS.includes(activeBranchForWrite)) {
+        appCredentials[activeBranchForWrite] = {
+          username: String(value.username || DEFAULT_CREDENTIALS[activeBranchForWrite].username).trim(),
+          passcode: String(value.passcode || DEFAULT_CREDENTIALS[activeBranchForWrite].passcode)
+        };
+      }
+      saveCredentials(appCredentials);
+      cloudCredentialsReady = true;
+      if (document.body && !document.body.classList.contains('app-locked')) refresh();
+    }, () => {
+      cloudCredentialsReady = false;
+    });
+  }
+
+  async function saveCredentialsToCloud(nextCreds, roleKey = null) {
+    lastCredentialsCloudError = '';
+    credentialsCloudLastAction = '';
+    if (!dbRef) { lastCredentialsCloudError = 'قاعدة بيانات Firebase غير مهيأة.'; return false; }
+    if (!cloudAuthReady) { lastCredentialsCloudError = 'المصادقة مع Firebase غير مكتملة.'; return false; }
+    if (!navigator.onLine) { lastCredentialsCloudError = 'الجهاز غير متصل بالإنترنت.'; return false; }
     try {
-      await dbRef.child(IT_PIN_CLOUD_PATH).set(value);
-      const verify = await dbRef.child(IT_PIN_CLOUD_PATH).once('value');
-      return String(verify.val() || '').trim() === value;
-    } catch (_) {
+      const clean = normalizeCredentials(nextCreds);
+      if (roleKey && ROLE_KEYS.includes(roleKey)) {
+        await dbRef.child(`${CREDENTIALS_CLOUD_PATH}/${roleKey}`).set(clean[roleKey]);
+        const verifySnap = await dbRef.child(`${CREDENTIALS_CLOUD_PATH}/${roleKey}`).once('value');
+        const verify = verifySnap.val();
+        if (!verify || String(verify.username || '').trim() !== clean[roleKey].username || String(verify.passcode || '') !== clean[roleKey].passcode) {
+          return false;
+        }
+      } else {
+        // حدّث حسابات الأدوار فقط حتى لا نحذف إعدادات IT الإضافية مثل رمز تصفير الداشبورد.
+        await dbRef.child(CREDENTIALS_CLOUD_PATH).update(clean);
+        const verifySnap = await dbRef.child(CREDENTIALS_CLOUD_PATH).once('value');
+        const verify = normalizeCredentials(verifySnap.val());
+        for (const role of ROLE_KEYS) {
+          if (verify[role].username !== clean[role].username || verify[role].passcode !== clean[role].passcode) return false;
+        }
+      }
+      appCredentials = clean;
+      saveCredentials(clean);
+      cloudCredentialsReady = true;
+      credentialsCloudLastAction = roleKey ? `تم حفظ ${roleKey}` : 'تم حفظ جميع الحسابات';
+      return true;
+    } catch (err) {
+      lastCredentialsCloudError = `${err?.code || 'firebase-error'}: ${err?.message || 'تعذر حفظ بيانات الدخول في Firebase.'}`;
       return false;
     }
   }
-
-  let appCredentials = loadCredentials();
 
   function getSessionInfo() {
     const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
@@ -2649,6 +2512,7 @@
   const getLocalStorageKeyForBranch = branchId => `dar_al_ataa_records_${branchId}_v1`;
   const getNotesStorageKeyForBranch = branchId => `dar_al_ataa_notes_${branchId}_v1`;
   const getTrashStorageKeyForBranch = branchId => `dar_al_ataa_trash_${branchId}_v1`;
+  const getMonthlyArchivesStorageKeyForBranch = branchId => `dar_al_ataa_monthly_archives_${branchId}_v1`;
 
   let branchRecords = {
     branch_arabi: [],
@@ -2667,6 +2531,20 @@
     branch_najjar: [],
     branch_arbil: [],
     branch_tikrit: []
+  };
+  const MONTHLY_DASHBOARD_RESETS_STORAGE_KEY = 'dar_al_ataa_monthly_dashboard_resets_v1';
+  const MONTHLY_DASHBOARD_RESETS_CLOUD_PATH = `${CREDENTIALS_CLOUD_PATH}/_settings/monthlyDashboardResets`;
+  let branchMonthlyDashboardResets = {
+    branch_arabi: {},
+    branch_najjar: {},
+    branch_arbil: {},
+    branch_tikrit: {}
+  };
+  let branchMonthlyArchives = {
+    branch_arabi: {},
+    branch_najjar: {},
+    branch_arbil: {},
+    branch_tikrit: {}
   };
   let branchCloudOnline = {
     branch_arabi: false,
@@ -2778,6 +2656,333 @@
     pushBranchToCloud(branchId);
   }
 
+  function loadMonthlyDashboardResetsLocal() {
+    try {
+      const raw = localStorage.getItem(MONTHLY_DASHBOARD_RESETS_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+      for (const branchId of BRANCH_IDS) {
+        const value = parsed[branchId];
+        branchMonthlyDashboardResets[branchId] = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+      }
+    } catch (_) {}
+  }
+
+  function persistMonthlyDashboardResetsLocal() {
+    try {
+      localStorage.setItem(MONTHLY_DASHBOARD_RESETS_STORAGE_KEY, JSON.stringify(branchMonthlyDashboardResets));
+    } catch (_) {}
+  }
+
+  function normalizeMonthlyDashboardResetsCloud(value) {
+    const out = { branch_arabi:{}, branch_najjar:{}, branch_arbil:{}, branch_tikrit:{} };
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
+    for (const branchId of BRANCH_IDS) {
+      const branchValue = value[branchId];
+      out[branchId] = branchValue && typeof branchValue === 'object' && !Array.isArray(branchValue) ? branchValue : {};
+    }
+    return out;
+  }
+
+  async function loadMonthlyDashboardResetsFromCloud() {
+    if (!dbRef || !cloudAuthReady || !navigator.onLine) return false;
+    try {
+      if (isMasterAdmin) {
+        const snap = await dbRef.child(MONTHLY_DASHBOARD_RESETS_CLOUD_PATH).once('value');
+        branchMonthlyDashboardResets = normalizeMonthlyDashboardResetsCloud(snap.val());
+      } else {
+        const branchPath = `${CREDENTIALS_CLOUD_PATH}/${activeBranchForWrite}/monthlyDashboardReset`;
+        const snap = await dbRef.child(branchPath).once('value');
+        const value = snap.val();
+        branchMonthlyDashboardResets[activeBranchForWrite] =
+          value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+      }
+      persistMonthlyDashboardResetsLocal();
+      refresh();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function saveMonthlyDashboardResetsToCloud() {
+    if (!isMasterAdmin || !dbRef || !cloudAuthReady || !navigator.onLine) return false;
+    if (authInstance?.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) return false;
+    try {
+      const clean = normalizeMonthlyDashboardResetsCloud(branchMonthlyDashboardResets);
+      await dbRef.child(MONTHLY_DASHBOARD_RESETS_CLOUD_PATH).set(clean);
+      await Promise.all(BRANCH_IDS.map(branchId =>
+        dbRef.child(`${CREDENTIALS_CLOUD_PATH}/${branchId}/monthlyDashboardReset`)
+          .set(clean[branchId] || {})
+      ));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function applyMonthlyDashboardReset(snapshot, branchId, month) {
+    const reset = branchMonthlyDashboardResets[branchId]?.[month];
+    if (!reset) return snapshot;
+    const out = JSON.parse(JSON.stringify(snapshot || {}));
+    if (reset.mode === 'zero') {
+      out.income = {IQD:0, USD:0};
+      out.expense = {IQD:0, USD:0};
+      out.salary = {IQD:0, USD:0};
+      out.net = {IQD:0, USD:0};
+      return out;
+    }
+    for (const c of ['IQD','USD']) {
+      out.income[c] = Math.max(0, (Number(out.income?.[c]) || 0) - (Number(reset.income?.[c]) || 0));
+      out.expense[c] = Math.max(0, (Number(out.expense?.[c]) || 0) - (Number(reset.expense?.[c]) || 0));
+      out.salary[c] = Math.max(0, (Number(out.salary?.[c]) || 0) - (Number(reset.salary?.[c]) || 0));
+    }
+    out.net.IQD = out.income.IQD - (out.expense.IQD + out.salary.IQD);
+    out.net.USD = out.income.USD - (out.expense.USD + out.salary.USD);
+    return out;
+  }
+
+  async function resetMonthlyDashboardForIT(month) {
+    if (!isMasterAdmin || !/^\d{4}-\d{2}$/.test(String(month || ''))) return false;
+    const branchIds = BRANCH_IDS.includes(adminBranchView) ? [adminBranchView] : BRANCH_IDS;
+    const archivedMonth = month !== currentSystemMonth;
+    for (const branchId of branchIds) {
+      const raw = calculateMonthlyDashboard(month, branchRecords[branchId] || []);
+      branchMonthlyDashboardResets[branchId] = branchMonthlyDashboardResets[branchId] || {};
+      branchMonthlyDashboardResets[branchId][month] = archivedMonth
+        ? { mode: 'zero', reset_at: new Date().toISOString(), source: 'master_admin' }
+        : {
+            mode: 'baseline',
+            income: {...raw.income},
+            expense: {...raw.expense},
+            salary: {...raw.salary},
+            reset_at: new Date().toISOString(),
+            source: 'master_admin'
+          };
+    }
+    persistMonthlyDashboardResetsLocal();
+    // التصفير المركزي: يُحفظ في مسار إعدادات IT المسموح للـ Admin بالكتابة عليه،
+    // وتستمع له جميع أجهزة الفروع المتصلة، لذلك يصل التصفير فورًا دون الحاجة إلى تعديل سجلات الفروع.
+    if (isFirebaseConfigured() && authInstance && navigator.onLine) {
+      if (!cloudAuthReady) {
+        const syncCreds = getSyncCredentials();
+        await ensureCloudSyncAuth(currentSession?.syncEmail || syncCreds.email, currentSession?.syncPass || syncCreds.passcode);
+      }
+      if (authInstance?.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) return false;
+      const cloudSaved = await saveMonthlyDashboardResetsToCloud();
+      if (!cloudSaved) return false;
+    }
+    return true;
+  }
+
+  const IT_PIN_CLOUD_PATH = `${CREDENTIALS_CLOUD_PATH}/_settings/itPin`;
+
+  async function loadItPinFromCloud() {
+    if (!dbRef || !cloudAuthReady || !navigator.onLine) return false;
+    if (authInstance?.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) return false;
+    try {
+      const snap = await dbRef.child(IT_PIN_CLOUD_PATH).once('value');
+      const value = String(snap.val() || '').trim();
+      if (value.length >= 4) {
+        itConfig.itPin = value;
+        saveItConfig(itConfig);
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  async function saveItPinToCloud(pin) {
+    const value = String(pin || '').trim();
+    if (!dbRef) {
+      lastCredentialsCloudError = 'قاعدة بيانات Firebase غير مهيأة.';
+      return false;
+    }
+    if (!cloudAuthReady) {
+      lastCredentialsCloudError = 'المصادقة مع Firebase غير مكتملة.';
+      return false;
+    }
+    if (!navigator.onLine) {
+      lastCredentialsCloudError = 'الجهاز غير متصل بالإنترنت.';
+      return false;
+    }
+    if (authInstance?.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) {
+      lastCredentialsCloudError = 'الحساب المصادق عليه ليس حساب الأدمن الرئيسي في Firebase.';
+      return false;
+    }
+    if (value.length < 4) {
+      lastCredentialsCloudError = 'رمز IT يجب أن يتكون من 4 أحرف أو أرقام على الأقل.';
+      return false;
+    }
+    try {
+      await dbRef.child(IT_PIN_CLOUD_PATH).set(value);
+      const snap = await dbRef.child(IT_PIN_CLOUD_PATH).once('value');
+      const saved = String(snap.val() || '').trim();
+      if (saved !== value) {
+        lastCredentialsCloudError = 'تمت الكتابة لكن تعذر التحقق من الرمز المحفوظ في Firebase.';
+        return false;
+      }
+      return true;
+    } catch (err) {
+      lastCredentialsCloudError = `${err?.code || 'firebase-error'}: ${err?.message || 'تعذر حفظ رمز IT في Firebase.'}`;
+      return false;
+    }
+  }
+
+  async function loadMonthlyResetPinFromCloud() {
+    if (!dbRef || !cloudAuthReady || !navigator.onLine) return false;
+    try {
+      const snap = await dbRef.child(`${CREDENTIALS_CLOUD_PATH}/_settings/monthlyDashboardResetPin`).once('value');
+      const value = String(snap.val() || '').replace(/\D/g, '').trim();
+      if (/^\d{4,20}$/.test(value)) {
+        itConfig.monthlyDashboardResetPin = value;
+        saveItConfig(itConfig);
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  async function saveMonthlyResetPinToCloud(pin) {
+    if (!dbRef || !cloudAuthReady || !navigator.onLine) return false;
+    if (authInstance?.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) return false;
+    try {
+      await dbRef.child(`${CREDENTIALS_CLOUD_PATH}/_settings/monthlyDashboardResetPin`).set(pin);
+      const snap = await dbRef.child(`${CREDENTIALS_CLOUD_PATH}/_settings/monthlyDashboardResetPin`).once('value');
+      return String(snap.val() || '') === String(pin);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function loadMonthlyArchivesLocal(branchId) {
+    try {
+      const raw = localStorage.getItem(getMonthlyArchivesStorageKeyForBranch(branchId));
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function persistMonthlyArchivesLocal(branchId, archives, syncCloud = true) {
+    const clean = archives && typeof archives === 'object' && !Array.isArray(archives) ? archives : {};
+    branchMonthlyArchives[branchId] = clean;
+    try {
+      localStorage.setItem(getMonthlyArchivesStorageKeyForBranch(branchId), JSON.stringify(clean));
+    } catch (_) {}
+    if (syncCloud) {
+      pendingSyncBranches.add(branchId);
+      savePendingSyncBranches();
+      pushBranchToCloud(branchId);
+    }
+  }
+
+  function previousMonthOf(ym) {
+    if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return '';
+    const d = new Date(`${ym}-01T00:00:00`);
+    d.setMonth(d.getMonth() - 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function nextMonthOf(ym) {
+    if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return '';
+    const d = new Date(`${ym}-01T00:00:00`);
+    d.setMonth(d.getMonth() + 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function calculateMonthlyDashboard(month, pool) {
+    const source = Array.isArray(pool) ? pool : [];
+    const monthStudentPayments = source.filter(r => r && r.record_type === 'payment' && !r.linked_finance_id && String(r.payment_date || '').slice(0, 7) === month);
+    const monthFinance = source.filter(r => r && ['income', 'expense', 'salary', 'reserve_deposit'].includes(r.record_type) && String(r.tx_date || '').slice(0, 7) === month);
+    const income = {IQD:0, USD:0};
+    const expense = {IQD:0, USD:0};
+    const salary = {IQD:0, USD:0};
+
+    for (const p of monthStudentPayments) {
+      const c = p.currency === 'USD' ? 'USD' : 'IQD';
+      income[c] += Number(p.payment_amount) || 0;
+    }
+    for (const r of monthFinance) {
+      const c = r.currency === 'USD' ? 'USD' : 'IQD';
+      const amt = Number(r.amount) || 0;
+      const fromReserve = r.source === 'reserve';
+      if (r.record_type === 'income') income[c] += amt;
+      if (r.record_type === 'expense' && !fromReserve) expense[c] += amt;
+      if (r.record_type === 'salary' && !fromReserve) salary[c] += amt;
+    }
+
+    return {
+      month,
+      income,
+      expense,
+      salary,
+      net: {
+        IQD: income.IQD - (expense.IQD + salary.IQD),
+        USD: income.USD - (expense.USD + salary.USD)
+      },
+      archived_at: new Date().toISOString()
+    };
+  }
+
+  function archiveMonthForBranch(branchId, month) {
+    if (!BRANCH_IDS.includes(branchId) || !/^\d{4}-\d{2}$/.test(String(month || ''))) return false;
+    const archives = branchMonthlyArchives[branchId] || {};
+    if (archives[month]) return false;
+    const snapshot = calculateMonthlyDashboard(month, branchRecords[branchId] || []);
+    archives[month] = snapshot;
+    persistMonthlyArchivesLocal(branchId, archives, true);
+    return true;
+  }
+
+  function ensureCompletedMonthArchives() {
+    if (isMasterAdmin || !BRANCH_IDS.includes(activeBranchForWrite)) return;
+    const branchId = activeBranchForWrite;
+    const records = branchRecords[branchId] || [];
+    const months = records.map(r => String(r?.payment_date || r?.tx_date || '').slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m));
+    if (!months.length) return;
+    const minMonth = months.sort()[0];
+    let cursor = minMonth;
+    const lastCompleted = previousMonthOf(currentSystemMonth);
+    let changed = false;
+    const archives = branchMonthlyArchives[branchId] || {};
+    while (cursor && cursor <= lastCompleted) {
+      if (!archives[cursor]) {
+        archives[cursor] = calculateMonthlyDashboard(cursor, records);
+        changed = true;
+      }
+      cursor = nextMonthOf(cursor);
+    }
+    if (changed) persistMonthlyArchivesLocal(branchId, archives, true);
+  }
+
+  function getMonthlyDashboardForActiveView(month) {
+    if (!isMasterAdmin) {
+      const archived = branchMonthlyArchives[activeBranchForWrite]?.[month];
+      const raw = archived || calculateMonthlyDashboard(month, branchRecords[activeBranchForWrite] || []);
+      return applyMonthlyDashboardReset(raw, activeBranchForWrite, month);
+    }
+    const branchIds = BRANCH_IDS.includes(adminBranchView) ? [adminBranchView] : BRANCH_IDS;
+    const combined = {month, income:{IQD:0,USD:0}, expense:{IQD:0,USD:0}, salary:{IQD:0,USD:0}, net:{IQD:0,USD:0}};
+    branchIds.forEach(branchId => {
+      const archived = branchMonthlyArchives[branchId]?.[month];
+      const raw = archived || calculateMonthlyDashboard(month, branchRecords[branchId] || []);
+      const snap = applyMonthlyDashboardReset(raw, branchId, month);
+      for (const c of ['IQD','USD']) {
+        combined.income[c] += Number(snap?.income?.[c]) || 0;
+        combined.expense[c] += Number(snap?.expense?.[c]) || 0;
+        combined.salary[c] += Number(snap?.salary?.[c]) || 0;
+      }
+    });
+    combined.net.IQD = combined.income.IQD - (combined.expense.IQD + combined.salary.IQD);
+    combined.net.USD = combined.income.USD - (combined.expense.USD + combined.salary.USD);
+    return combined;
+  }
+  function updateMonthlyArchiveForCurrentBranch() {
+    ensureCompletedMonthArchives();
+  }
+
   function updateBranchCloudIndicators() {
     const isNetworkUp = Boolean(navigator.onLine && isFirebaseConfigured());
 
@@ -2826,6 +3031,7 @@
         records: branchRecords[branchId] || [],
         notes: branchNotes[branchId] || [],
         trash: branchTrash[branchId] || [],
+        monthly_archives: branchMonthlyArchives[branchId] || {},
         updated_at: new Date().toISOString()
       });
       pendingSyncBranches.delete(branchId);
@@ -2865,9 +3071,30 @@
       cloudConnected = Boolean(snap.val());
       if (cloudConnected && navigator.onLine) {
         flushPendingCloudSync();
+        loadMonthlyDashboardResetsFromCloud();
       }
       updateSyncBadge();
     });
+
+    // مزامنة تصفير الداشبورد:
+    // الأدمن يقرأ المسار المركزي، وكل فرع يقرأ مساره الخاص تحت credentials.
+    if (isMasterAdmin) {
+      dbRef.child(MONTHLY_DASHBOARD_RESETS_CLOUD_PATH).on('value', snap => {
+        const normalized = normalizeMonthlyDashboardResetsCloud(snap.val());
+        branchMonthlyDashboardResets = normalized;
+        persistMonthlyDashboardResetsLocal();
+        refresh();
+      }, () => {});
+    } else {
+      const branchResetPath = `${CREDENTIALS_CLOUD_PATH}/${activeBranchForWrite}/monthlyDashboardReset`;
+      dbRef.child(branchResetPath).on('value', snap => {
+        const value = snap.val();
+        branchMonthlyDashboardResets[activeBranchForWrite] =
+          value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+        persistMonthlyDashboardResetsLocal();
+        refresh();
+      }, () => {});
+    }
 
     const branchesToListen = isMasterAdmin
       ? BRANCH_IDS
@@ -2893,6 +3120,10 @@
             branchTrash[branchId] = val.trash.map(t => ({ ...t, branch_id: branchId }));
             try { localStorage.setItem(getTrashStorageKeyForBranch(branchId), JSON.stringify(branchTrash[branchId])); } catch (_) {}
           }
+          if (val.monthly_archives && typeof val.monthly_archives === 'object' && !Array.isArray(val.monthly_archives)) {
+            branchMonthlyArchives[branchId] = val.monthly_archives;
+            try { localStorage.setItem(getMonthlyArchivesStorageKeyForBranch(branchId), JSON.stringify(branchMonthlyArchives[branchId])); } catch (_) {}
+          }
           refresh();
         } else if (!isMasterAdmin && branchId === activeBranchForWrite) {
           pushBranchToCloud(branchId);
@@ -2915,9 +3146,17 @@
         for (const bId of BRANCH_IDS) {
           dbRef.child(BRANCHES[bId].path).off();
         }
+        dbRef.child(CREDENTIALS_CLOUD_PATH).off();
+        if (isMasterAdmin) {
+          dbRef.child(MONTHLY_DASHBOARD_RESETS_CLOUD_PATH).off();
+        } else {
+          dbRef.child(`${CREDENTIALS_CLOUD_PATH}/${activeBranchForWrite}/monthlyDashboardReset`).off();
+        }
       } catch (_) {}
     }
     dbListenersAttached = false;
+    cloudCredentialsListenerAttached = false;
+    cloudCredentialsReady = false;
     cloudConnected = false;
     for (const bId of BRANCH_IDS) {
       branchCloudOnline[bId] = false;
@@ -2941,14 +3180,17 @@
       if (authInstance.currentUser && authInstance.currentUser.email === email) {
         cloudAuthReady = true;
         attachDatabaseListeners();
-        attachMonthlyDashboardResetListener();
+        attachCredentialsListener();
+        await loadCredentialsFromCloud();
         updateSyncBadge();
         return true;
       }
       await authInstance.signInWithEmailAndPassword(email, pass);
       cloudAuthReady = true;
       attachDatabaseListeners();
-      attachMonthlyDashboardResetListener();
+      attachCredentialsListener();
+      await loadCredentialsFromCloud();
+      await loadMonthlyDashboardResetsFromCloud();
       updateSyncBadge();
       return true;
     } catch (_) {
@@ -2959,10 +3201,12 @@
   }
 
   function initFirebaseCore() {
+    loadMonthlyDashboardResetsLocal();
     for (const bId of BRANCH_IDS) {
       branchRecords[bId] = loadBranchLocal(bId);
       branchNotes[bId] = loadNotesLocal(bId);
       branchTrash[bId] = loadTrashLocal(bId);
+      branchMonthlyArchives[bId] = loadMonthlyArchivesLocal(bId);
     }
 
     if (!isFirebaseConfigured()) {
@@ -3100,8 +3344,6 @@
     isMasterAdmin = (activeRole === 'master_admin');
     activeBranchForWrite = BRANCH_IDS.includes(activeRole) ? activeRole : 'branch_arabi';
     document.body.classList.toggle('admin-readonly', isMasterAdmin);
-    const monthlyResetBtn = $('monthly-reset-btn');
-    if (monthlyResetBtn) monthlyResetBtn.style.display = isMasterAdmin ? 'inline-flex' : 'none';
 
     if (isMasterAdmin) {
       $('brand-title').textContent = 'حسابات معهد دار العطاء — الأدمن الرئيسي';
@@ -3160,23 +3402,41 @@
     itConfig = loadItConfig();
     const syncCreds = getSyncCredentials();
     const selectedRole = $('login-role').value;
+
+    // مهم: نحدد الفرع المختار قبل الاتصال بالسحابة حتى يتم جلب
+    // بيانات دخول هذا الفرع تحديداً من Firebase، وليس بيانات الفرع
+    // المحفوظ محلياً أو آخر فرع تم فتحه على الجهاز.
+    activeRole = selectedRole;
+    isMasterAdmin = (selectedRole === 'master_admin');
+    activeBranchForWrite = BRANCH_IDS.includes(selectedRole) ? selectedRole : 'branch_arabi';
+
     const syncVisible = $('sync-auth-section').style.display !== 'none';
     const syncEmail = syncVisible ? ($('sync-auth-email').value.trim() || syncCreds.email) : syncCreds.email;
     const syncPass = syncVisible ? ($('sync-auth-password').value || syncCreds.passcode) : syncCreds.passcode;
     const u = $('login-username').value.trim();
     const p = $('login-passcode').value;
-    appCredentials = loadCredentials();
+    const submitBtn = $('login-submit-btn');
 
-    let cloudCredentialsLoaded = false;
+    // عند توفر الإنترنت نزامن بيانات الدخول أولاً، ثم نتحقق منها.
+    // هذا مهم جداً لأن بيانات الدخول قد تكون تغيّرت من جهاز آخر عبر لوحة IT.
+    let syncedNow = false;
     if (isFirebaseConfigured() && authInstance && navigator.onLine) {
-      const synced = await ensureCloudSyncAuth(syncEmail, syncPass);
-      if (synced) {
-        cloudCredentialsLoaded = await loadCredentialsFromCloud();
+      syncedNow = await ensureCloudSyncAuth(syncEmail, syncPass);
+      // بعد المصادقة نقرأ بيانات الحساب من Firebase مرة أخرى للتأكد
+      // من أن آخر تعديل أجراه المدير الرئيسي هو المستخدم في شاشة الدخول.
+      if (syncedNow) {
+        await loadCredentialsFromCloud();
+      }
+      if (!syncedNow) {
+        const fallbackCreds = DEFAULT_IT_CONFIG;
+        if (syncEmail !== fallbackCreds.syncEmail || syncPass !== fallbackCreds.syncPass) {
+          syncedNow = await ensureCloudSyncAuth(fallbackCreds.syncEmail, fallbackCreds.syncPass);
+        }
       }
     }
 
+    appCredentials = loadCredentials();
     const creds = appCredentials[selectedRole];
-    const submitBtn = $('login-submit-btn');
 
     const matchesBranchUser = creds && (
       u.toLowerCase() === creds.username.toLowerCase() ||
@@ -3188,23 +3448,15 @@
     );
 
     if (!matchesBranchUser || p !== creds.passcode) {
-      $('login-error').textContent = cloudCredentialsLoaded
-        ? 'اسم المستخدم أو رمز الدخول المركزي الخاص بهذا الفرع غير صحيح.'
-        : 'اسم المستخدم أو رمز الدخول الخاص بهذا الفرع غير صحيح.';
+      $('login-error').textContent = 'اسم المستخدم أو رمز الدخول الخاص بهذا الفرع غير صحيح.';
       $('login-passcode').focus();
       return;
     }
 
     submitBtn.disabled = true;
-    $('login-error').textContent = 'جاري التحقق من بيانات الفرع والمزامنة السحابية...';
-
-    let syncedNow = false;
-    if (isFirebaseConfigured() && authInstance && navigator.onLine) {
-      syncedNow = cloudCredentialsLoaded || await ensureCloudSyncAuth(syncEmail, syncPass);
-      if (syncedNow && !cloudCredentialsLoaded) {
-        await loadCredentialsFromCloud();
-      }
-    }
+    $('login-error').textContent = syncedNow
+      ? 'تم تحديث بيانات الدخول من السحابة. جارٍ إكمال تسجيل الدخول...'
+      : 'تعذر الوصول للسحابة؛ سيتم استخدام البيانات المحلية الحالية.';
 
     /* حفظ إعدادات المزامنة لمرة واحدة وإخفاؤها تلقائياً عن المستخدمين في مرات الدخول القادمة */
     itConfig.syncEmail = syncEmail;
@@ -3248,7 +3500,8 @@
     $('it-settings-form').style.display = 'none';
     $('it-unlock-error').textContent = '';
     $('it-settings-error').textContent = '';
-    open('it-admin-overlay');
+    prefillItSettingsForm();
+      open('it-admin-overlay');
     setTimeout(() => $('it-pin-input').focus(), 40);
   }
 
@@ -3256,18 +3509,14 @@
     e.preventDefault();
     itConfig = loadItConfig();
 
-    if (isFirebaseConfigured() && authInstance && navigator.onLine) {
-      const syncCreds = getSyncCredentials();
-      const synced = await ensureCloudSyncAuth(
-        currentSession?.syncEmail || syncCreds.email,
-        currentSession?.syncPass || syncCreds.passcode
-      );
-      if (synced) {
-        await loadItPinFromCloud();
-        await loadMonthlyResetPinFromCloud();
-        await loadCredentialsFromCloud();
-        attachMonthlyDashboardResetListener();
-      }
+    // يجب قراءة رمز IT المركزي أولاً؛ وإلا سيبقى كل جهاز على الرمز المحلي القديم.
+    if (isFirebaseConfigured() && authInstance && dbRef && navigator.onLine) {
+      const syncEmail = currentSession?.syncEmail || itConfig.syncEmail;
+      const syncPass = currentSession?.syncPass || itConfig.syncPass;
+      await ensureCloudSyncAuth(syncEmail, syncPass);
+      await loadItPinFromCloud();
+      await loadCredentialsFromCloud();
+      await loadMonthlyResetPinFromCloud();
     }
 
     const pin = $('it-pin-input').value.trim();
@@ -3297,7 +3546,6 @@
     $('it-master-pass').value = appCredentials.master_admin.passcode;
     $('it-new-pin').value = '';
     $('it-trash-pin').value = itConfig.trashDeletePin || '0000';
-    $('it-monthly-reset-pin').value = itConfig.monthlyResetPin || '1212';
 
     $('it-unlock-error').textContent = '';
     $('it-unlock-form').style.display = 'none';
@@ -3307,136 +3555,178 @@
 
   async function handleItSettingsSubmit(e) {
     e.preventDefault();
-    const syncEmail = $('it-sync-email').value.trim();
-    const syncPass = $('it-sync-pass').value;
-    const showOnLogin = $('it-show-sync-on-login').checked;
+    if (!$('it-settings-form') || $('it-settings-form').style.display === 'none') return;
 
-    const arabiUser = $('it-arabi-user').value.trim();
-    const arabiPass = $('it-arabi-pass').value;
-    const najjarUser = $('it-najjar-user').value.trim();
-    const najjarPass = $('it-najjar-pass').value;
-    const arbilUser = $('it-arbil-user').value.trim();
-    const arbilPass = $('it-arbil-pass').value;
-    const tikritUser = $('it-tikrit-user').value.trim();
-    const tikritPass = $('it-tikrit-pass').value;
-    const masterUser = $('it-master-user').value.trim();
-    const masterPass = $('it-master-pass').value;
-    const newItPin = $('it-new-pin').value.trim();
-    const rawTrashPin = $('it-trash-pin').value.trim();
-    const rawMonthlyResetPin = $('it-monthly-reset-pin').value.trim();
+    const saveBtn = $('it-settings-form').querySelector('button[type="submit"]');
+    const status = $('it-settings-error');
+    status.className = 'login-error';
+    status.textContent = 'جاري الاتصال بـ Firebase والتحقق من صلاحية الحفظ...';
+    if (saveBtn) saveBtn.disabled = true;
 
-    if (
-      !syncEmail || !syncPass ||
-      arabiUser.length < 2 || najjarUser.length < 2 || arbilUser.length < 2 || tikritUser.length < 2 || masterUser.length < 2 ||
-      arabiPass.length < 4 || najjarPass.length < 4 || arbilPass.length < 4 || tikritPass.length < 4 || masterPass.length < 4
-    ) {
-      $('it-settings-error').textContent = 'يرجى التأكد من ملء جميع الحقول (اليوزر حرفان على الأقل والرمز 4 أحرف/أرقام على الأقل).';
-      return;
-    }
-    if (!/^\d{4}$/.test(rawTrashPin)) {
-      $('it-settings-error').textContent = 'رمز الحذف النهائي لسلة المحذوفات يجب أن يتكون من 4 أرقام بالضبط (مثل 0000).';
-      $('it-trash-pin').focus();
-      return;
-    }
-    if (!/^\d{4}$/.test(rawMonthlyResetPin)) {
-      $('it-settings-error').textContent = 'رمز تصفير الداشبورد الشهري يجب أن يتكون من 4 أرقام بالضبط (مثل 1212).';
-      $('it-monthly-reset-pin').focus();
-      return;
-    }
+    try {
+      const syncEmail = $('it-sync-email').value.trim();
+      const syncPass = $('it-sync-pass').value;
+      const showOnLogin = $('it-show-sync-on-login').checked;
+      const arabiUser = $('it-arabi-user').value.trim();
+      const arabiPass = $('it-arabi-pass').value;
+      const najjarUser = $('it-najjar-user').value.trim();
+      const najjarPass = $('it-najjar-pass').value;
+      const arbilUser = $('it-arbil-user').value.trim();
+      const arbilPass = $('it-arbil-pass').value;
+      const tikritUser = $('it-tikrit-user').value.trim();
+      const tikritPass = $('it-tikrit-pass').value;
+      const masterUser = $('it-master-user').value.trim();
+      const masterPass = $('it-master-pass').value;
+      const newItPin = $('it-new-pin').value.trim();
+      const rawTrashPin = $('it-trash-pin').value.trim();
 
-    itConfig = loadItConfig();
-
-    const nextCredentials = {
-      branch_arabi: { username: arabiUser, passcode: arabiPass },
-      branch_najjar: { username: najjarUser, passcode: najjarPass },
-      branch_arbil: { username: arbilUser, passcode: arbilPass },
-      branch_tikrit: { username: tikritUser, passcode: tikritPass },
-      master_admin: { username: masterUser, passcode: masterPass }
-    };
-
-    if (isFirebaseConfigured() && authInstance && navigator.onLine) {
-      const synced = await ensureCloudSyncAuth(
-        authInstance.currentUser?.email || syncEmail,
-        authInstance.currentUser ? '' : syncPass
-      );
-      if (!synced) {
-        $('it-settings-error').textContent = 'تعذر الاتصال بحساب Firebase المركزي. لم يتم حفظ التعديلات.';
+      if (!syncEmail || !syncPass || arabiUser.length < 2 || najjarUser.length < 2 || arbilUser.length < 2 || tikritUser.length < 2 || masterUser.length < 2 || arabiPass.length < 4 || najjarPass.length < 4 || arbilPass.length < 4 || tikritPass.length < 4 || masterPass.length < 4) {
+        status.textContent = 'يرجى التأكد من ملء جميع حقول الحسابات.';
+        if (saveBtn) saveBtn.disabled = false;
+        return;
+      }
+      if (!/^\d{4}$/.test(rawTrashPin)) {
+        status.textContent = 'رمز الحذف النهائي يجب أن يتكون من 4 أرقام بالضبط.';
+        if (saveBtn) saveBtn.disabled = false;
+        return;
+      }
+      if (!isFirebaseConfigured() || !authInstance || !dbRef || !navigator.onLine) {
+        status.textContent = 'لم يتم الحفظ: Firebase غير متصل أو غير مهيأ على هذا الجهاز.';
+        if (saveBtn) saveBtn.disabled = false;
         return;
       }
 
-      if (authInstance.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) {
-        $('it-settings-error').textContent = 'الحساب المركزي في Firebase ليس حساب الأدمن الرئيسي. لم يتم حفظ التعديلات.';
+      // نتحقق أولاً من حساب Firebase الحالي قبل لمس بيانات الدخول المحلية.
+      const authed = await ensureCloudSyncAuth(syncEmail, syncPass);
+      if (!authed) {
+        status.textContent = 'لم يتم الحفظ في Firebase: فشل تسجيل الدخول بحساب المزامنة. تأكد من بريد/كلمة مرور المزامنة.';
+        if (saveBtn) saveBtn.disabled = false;
         return;
       }
 
-      const credentialsSaved = await saveCredentialsToCloud(nextCredentials);
-      if (!credentialsSaved) {
-        $('it-settings-error').textContent = 'تعذر حفظ حسابات الفروع مركزياً في Firebase. لم يتم حفظ التعديلات.';
+      const nextCredentials = {
+        branch_arabi: { username: arabiUser, passcode: arabiPass },
+        branch_najjar: { username: najjarUser, passcode: najjarPass },
+        branch_arbil: { username: arbilUser, passcode: arbilPass },
+        branch_tikrit: { username: tikritUser, passcode: tikritPass },
+        master_admin: { username: masterUser, passcode: masterPass }
+      };
+
+      // التأكد من أن الجلسة الحالية هي الأدمن الرئيسي قبل حفظ أي إعداد IT مركزي.
+      if (authInstance?.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) {
+        status.textContent = 'لم يتم حفظ رمز IT: جلسة Firebase الحالية ليست حساب الأدمن الرئيسي.';
+        if (saveBtn) saveBtn.disabled = false;
         return;
       }
 
+      status.textContent = 'تم الاتصال بـ Firebase. جاري حفظ رمز IT مركزيًا...';
       if (newItPin.length >= 4) {
-        const pinSaved = await saveItPinToCloud(newItPin);
-        if (!pinSaved) {
-          $('it-settings-error').textContent = 'تعذر حفظ رمز IT المركزي في Firebase. لم يتم حفظ التعديلات.';
+        const itPinSaved = await saveItPinToCloud(newItPin);
+        if (!itPinSaved) {
+          status.textContent = `لم يتم تغيير رمز IT: ${lastCredentialsCloudError || 'تعذر حفظ الرمز المركزي في Firebase.'}`;
+          if (saveBtn) saveBtn.disabled = false;
           return;
         }
-        itConfig.itPin = newItPin;
       }
 
-      const monthlyResetPinSaved = await saveMonthlyResetPinToCloud(rawMonthlyResetPin);
-      if (!monthlyResetPinSaved) {
-        $('it-settings-error').textContent = 'تعذر حفظ رمز تصفير الداشبورد الشهري مركزياً في Firebase. لم يتم حفظ التعديلات.';
+      status.textContent = 'تم حفظ رمز IT مركزيًا. جاري حفظ بيانات دخول الفروع...';
+      const cloudSaved = await saveCredentialsToCloud(nextCredentials);
+      if (!cloudSaved) {
+        status.textContent = `لم يتم الحفظ في Firebase. السبب: ${lastCredentialsCloudError || 'تم رفض العملية من Firebase.'}`;
+        if (saveBtn) saveBtn.disabled = false;
         return;
       }
-      itConfig.monthlyResetPin = rawMonthlyResetPin;
+
+      itConfig = loadItConfig();
+      itConfig.syncEmail = syncEmail;
+      itConfig.syncPass = syncPass;
+      itConfig.configuredOnce = true;
+      itConfig.forceShowOnLogin = showOnLogin;
+      itConfig.trashDeletePin = rawTrashPin;
+      const monthlyResetPinInput = String($('it-monthly-reset-pin')?.value || '').replace(/\D/g, '').trim();
+      if (monthlyResetPinInput) itConfig.monthlyDashboardResetPin = monthlyResetPinInput;
+      if (newItPin.length >= 4) itConfig.itPin = newItPin;
+      saveItConfig(itConfig);
+      appCredentials = normalizeCredentials(nextCredentials);
+      saveCredentials(appCredentials);
+      prefillLoginDefaults();
+
+      status.textContent = '✓ تم حفظ رمز IT وبيانات الدخول مركزيًا في Firebase. ستصل التغييرات إلى الأجهزة المتصلة.';
+      notify('تم حفظ رمز IT وبيانات الدخول لجميع الفروع في Firebase بنجاح.');
+      if (saveBtn) saveBtn.disabled = false;
+    } catch (err) {
+      status.textContent = `حدث خطأ أثناء الحفظ: ${err?.code || ''} ${err?.message || ''}`.trim();
+      if (saveBtn) saveBtn.disabled = false;
     }
+  }
 
-    itConfig.syncEmail = syncEmail;
-    itConfig.syncPass = syncPass;
-    itConfig.configuredOnce = true;
-    itConfig.forceShowOnLogin = showOnLogin;
-    itConfig.trashDeletePin = rawTrashPin;
-    itConfig.monthlyResetPin = rawMonthlyResetPin;
-    saveItConfig(itConfig);
 
-    appCredentials = normalizeCredentials(nextCredentials);
-    saveCredentials(appCredentials);
+  function prefillItSettingsForm() {
+    const el = $('it-monthly-reset-pin');
+    if (el) el.value = String(itConfig?.monthlyDashboardResetPin || DEFAULT_IT_CONFIG.monthlyDashboardResetPin);
+  }
 
-    if (currentSession) {
-      currentSession.syncEmail = syncEmail;
-      currentSession.syncPass = syncPass;
-      const serialized = JSON.stringify(currentSession);
-      if (localStorage.getItem(SESSION_KEY)) localStorage.setItem(SESSION_KEY, serialized);
-      if (sessionStorage.getItem(SESSION_KEY)) sessionStorage.setItem(SESSION_KEY, serialized);
-      if (isFirebaseConfigured() && authInstance && navigator.onLine) {
-        await ensureCloudSyncAuth(syncEmail, syncPass);
-      }
+  function getEditableCredentialRole() {
+    if (isMasterAdmin) {
+      const selected = String($('cred-role-target')?.value || 'branch_arabi');
+      return ROLE_KEYS.includes(selected) ? selected : 'branch_arabi';
     }
-
-    prefillLoginDefaults();
-    $('it-settings-error').textContent = '';
-    close('it-admin-overlay');
-    notify('تم حفظ إعدادات الـ IT ورموز دخول الفروع مركزياً في Firebase بنجاح.');
+    return BRANCH_IDS.includes(activeBranchForWrite) ? activeBranchForWrite : '';
   }
 
   function openCredentialsDialog() {
     appCredentials = loadCredentials();
     $('credentials-form').reset();
-    const currentRoleKey = isMasterAdmin ? 'master_admin' : activeBranchForWrite;
-    $('cred-role-target').value = currentRoleKey;
-    $('cred-username').value = appCredentials[currentRoleKey].username;
+    const select = $('cred-role-target');
+    const currentRoleKey = getEditableCredentialRole();
+    if (isMasterAdmin) {
+      select.disabled = false;
+      select.options.length = 0;
+      for (const role of BRANCH_IDS) {
+        const option = document.createElement('option');
+        option.value = role;
+        option.textContent = BRANCHES[role]?.label || role;
+        select.appendChild(option);
+      }
+      const masterOption = document.createElement('option');
+      masterOption.value = 'master_admin';
+      masterOption.textContent = 'الأدمن الرئيسي';
+      select.appendChild(masterOption);
+      select.value = currentRoleKey === 'master_admin' ? 'branch_arabi' : currentRoleKey;
+    } else {
+      select.disabled = true;
+      select.value = currentRoleKey;
+    }
+    const targetRole = String(select.value || currentRoleKey);
+    $('cred-username').value = appCredentials[targetRole]?.username || '';
     $('cred-passcode').value = '';
     $('cred-passcode-confirm').value = '';
     $('cred-passcode').type = 'password';
     $('cred-passcode-confirm').type = 'password';
     $('credentials-error').textContent = '';
+    $('credentials-dialog-title').textContent = isMasterAdmin ? 'إدارة بيانات دخول الفروع والحساب الرئيسي' : 'إعدادات الدخول للحساب الحالي';
+    $('cred-role-target').closest('.field')?.querySelector('label')?.replaceChildren(document.createTextNode(isMasterAdmin ? 'الحساب المراد تعديله' : 'الحساب الحالي (مقتصر على حسابك فقط)'));
+    $('cred-role-target').closest('.field')?.querySelector('.hint')?.replaceChildren(document.createTextNode(isMasterAdmin ? 'الأدمن الرئيسي فقط يستطيع تعديل أي فرع أو الحساب الرئيسي. الفروع لا تستطيع تعديل حساب فرع آخر.' : 'لا يمكن لهذا الفرع تعديل بيانات الدخول الخاصة ببقية الفروع أو الحسابات الأخرى.'));
+    const saveBtn = $('credentials-form')?.querySelector('button[type="submit"]');
+    if (saveBtn) saveBtn.textContent = isMasterAdmin ? 'حفظ التعديل مركزيًا' : 'حفظ بيانات حسابي';
     open('credentials-overlay');
   }
 
   async function handleCredentialsSubmit(e) {
     e.preventDefault();
-    const currentRoleKey = isMasterAdmin ? 'master_admin' : activeBranchForWrite;
+
+    // لا نأخذ الدور من أي حقل في الصفحة؛ نحدده من جلسة الدخول الحالية فقط.
+    // بهذا لا يستطيع مستخدم فرع تغيير بيانات فرع آخر حتى لو عُدّل الـ DOM يدوياً.
+    const currentRoleKey = getEditableCredentialRole();
+    if (!ROLE_KEYS.includes(currentRoleKey) || (!isMasterAdmin && currentRoleKey !== activeBranchForWrite)) {
+      $('credentials-error').textContent = 'لا توجد صلاحية لتعديل بيانات هذا الحساب.';
+      return;
+    }
+    if (isMasterAdmin && authInstance?.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) {
+      $('credentials-error').textContent = 'لا يمكن للأدمن الرئيسي تعديل الحسابات قبل المصادقة بحساب Firebase الرئيسي.';
+      return;
+    }
+
     const nextUser = $('cred-username').value.trim();
     const nextPass = $('cred-passcode').value;
     const confirmPass = $('cred-passcode-confirm').value;
@@ -3458,30 +3748,27 @@
     }
 
     appCredentials = loadCredentials();
-    const nextCredentials = { ...appCredentials, [currentRoleKey]: { username: nextUser, passcode: nextPass } };
+    appCredentials[currentRoleKey] = { username: nextUser, passcode: nextPass };
+    saveCredentials(appCredentials);
 
+    let savedToCloud = false;
     if (isFirebaseConfigured() && authInstance && navigator.onLine) {
       const syncCreds = getSyncCredentials();
-      const synced = await ensureCloudSyncAuth(
-        currentSession?.syncEmail || syncCreds.email,
-        currentSession?.syncPass || syncCreds.passcode
-      );
-      if (!synced || authInstance.currentUser?.uid !== MASTER_ADMIN_FIREBASE_UID) {
-        $('credentials-error').textContent = 'تعذر الاتصال بالحساب المركزي في Firebase، لذلك لم يتم تغيير بيانات الدخول.';
-        return;
-      }
-      const saved = await saveCredentialsToCloud(nextCredentials);
-      if (!saved) {
-        $('credentials-error').textContent = 'تعذر حفظ بيانات الدخول مركزياً في Firebase.';
-        return;
+      const authed = await ensureCloudSyncAuth(currentSession?.syncEmail || syncCreds.email, currentSession?.syncPass || syncCreds.passcode);
+      if (authed && (!isMasterAdmin || authInstance?.currentUser?.uid === MASTER_ADMIN_FIREBASE_UID)) {
+        savedToCloud = await saveCredentialsToCloud(appCredentials, currentRoleKey);
       }
     }
 
-    appCredentials = normalizeCredentials(nextCredentials);
-    saveCredentials(appCredentials);
+    if (isMasterAdmin && !savedToCloud) {
+      $('credentials-error').textContent = `لم يتم حفظ التعديل مركزيًا في Firebase. السبب: ${lastCredentialsCloudError || 'حساب Firebase الرئيسي غير مصادق أو تم رفض العملية.'}`;
+      return;
+    }
     $('credentials-error').textContent = '';
     close('credentials-overlay');
-    notify(`تم تحديث اسم المستخدم ورمز الدخول لحسابك (${nextUser}) ومزامنتهما مركزياً.`);
+    notify(savedToCloud
+      ? `تم تحديث حساب ${nextUser} مركزيًا في Firebase. سيظهر التغيير فورًا على الأجهزة المتصلة.`
+      : `تم تحديث حساب ${nextUser} محلياً؛ ستتم محاولة المزامنة عند عودة الاتصال.`);
   }
 
   function lockApp() {
@@ -3526,9 +3813,11 @@
   let editingKey = null;
   let editingEmployeeKey = null;
   let editingFinanceId = null;
-  let payingKey = null;
   let pendingDeleteId = null;
   let pendingPermanentTrashId = null;
+  let pendingPermanentTrashIds = [];
+  let pendingDeleteIds = [];
+  let bulkDeleteScope = '';
   let receivablesListExpanded = false;
   let employeeListExpanded = true;
   let sideNotesExpanded = true;
@@ -3694,45 +3983,233 @@
     return s && s.currency === 'USD' ? 'USD' : 'IQD';
   }
 
+  function monthKeyOffset(ym, offset) {
+    const [y, m] = String(ym || '').split('-').map(Number);
+    if (!y || !m) return ym;
+    const d = new Date(y, m - 1 + offset, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function getMonthlyDueCycles(s, today = currentSystemToday) {
+    const dueDay = extractDueDay(s);
+    const regDate = s.registration_date || s.due_date || (s.created_at ? String(s.created_at).slice(0, 10) : '');
+    if (!dueDay || !/^\d{4}-\d{2}-\d{2}$/.test(regDate)) {
+      return { count: 0, lastDueDate: '', firstUnpaidDueDate: '', currentMonthDueDate: '' };
+    }
+
+    const regMonth = regDate.slice(0, 7);
+    const currentMonth = getCurrentMonth(today);
+    const [ry, rm] = regMonth.split('-').map(Number);
+    const [cy, cm] = currentMonth.split('-').map(Number);
+    let monthSpan = (cy - ry) * 12 + (cm - rm);
+    if (monthSpan < 0) monthSpan = 0;
+
+    const installmentCount = Math.max(1, Math.floor(Number(s.installment_count) || 1));
+    const maxCycles = Math.min(installmentCount, monthSpan + 1);
+    let count = 0;
+    let lastDueDate = '';
+    let currentMonthDueDate = buildMonthlyDueDateForMonth(currentMonth, dueDay);
+
+    for (let i = 0; i < maxCycles; i++) {
+      const ym = monthKeyOffset(regMonth, i);
+      const dueDate = buildMonthlyDueDateForMonth(ym, dueDay);
+      if (dueDate < regDate) continue;
+      if (dueDate <= today) {
+        count += 1;
+        lastDueDate = dueDate;
+      }
+    }
+
+    return { count, lastDueDate, firstUnpaidDueDate: '', currentMonthDueDate };
+  }
+
   function figures(s) {
     const curr = getStudentCurrency(s);
     const payments = paymentsFor(s.student_key);
     const paid = payments.reduce((n, p) => n + (Number(p.payment_amount) || 0), 0);
     const fees = Math.max(0, Number(s.total_fees) || 0);
-    const remaining = Math.max(0, fees - paid);
-
     const dueDay = extractDueDay(s);
     const regDate = s.registration_date || s.due_date || (s.created_at ? String(s.created_at).slice(0, 10) : '');
-    const currentMonthDueDate = dueDay ? buildMonthlyDueDateForMonth(currentSystemMonth, dueDay) : (s.due_date || '');
-    const paidThisMonth = payments.some(p => String(p.payment_date || '').slice(0, 7) === currentSystemMonth);
+    const installmentCount = Math.max(1, Math.floor(Number(s.installment_count) || 1));
     const isActiveStudent = (s.enrollment_status !== 'left');
+    const isRecurringMonthly = installmentCount === 1;
 
-    const isMonthlyInstallmentDue = Boolean(
-      isActiveStudent &&
-      remaining > 0 &&
-      dueDay &&
-      currentMonthDueDate <= currentSystemToday &&
-      (!regDate || currentMonthDueDate >= regDate) &&
-      !paidThisMonth
-    );
+    // في الحالة المعتادة (قسط واحد) يكون المبلغ هو قيمة القسط الشهري المتكرر.
+    // كل دفعة تُربط أولاً بشهر تاريخها، وليس بأقدم شهر تاريخي. وإذا زاد مبلغ
+    // الدفعة عن قسط ذلك الشهر، يُستخدم الفائض فقط لتسديد المتأخرات الأقدم.
+    // هذا يمنع نقل دفعة حديثة إلى سنوات قديمة بلا سبب.
+    if (isRecurringMonthly) {
+      const currentMonthDueDate = dueDay ? buildMonthlyDueDateForMonth(currentSystemMonth, dueDay) : (s.due_date || '');
+      const resumeDate = s.resumed_since || '';
+      const validPaymentDates = payments
+        .map(p => String(p.payment_date || '').slice(0, 10))
+        .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= currentSystemToday);
+      // للطلاب القدامى الذين لديهم سجل دفعات، يبدأ التتبع من أول شهر مسجل
+      // فيه دفع فعلي. أما الطالب الذي لا يملك دفعات سابقة فيبدأ من تاريخ التسجيل.
+      const firstPaymentMonth = validPaymentDates.length
+        ? validPaymentDates.slice().sort()[0].slice(0, 7)
+        : '';
+      const registrationMonth = regDate ? regDate.slice(0, 7) : '';
+      let startMonth = firstPaymentMonth || registrationMonth || currentSystemMonth;
+      if (registrationMonth && startMonth < registrationMonth) startMonth = registrationMonth;
+      if (resumeDate && startMonth < resumeDate.slice(0, 7)) startMonth = resumeDate.slice(0, 7);
+      const dueCyclesList = [];
 
+      if (isActiveStudent && dueDay && fees > 0 && currentMonthDueDate) {
+        let ym = startMonth;
+        let guard = 0;
+        while (ym <= currentSystemMonth && guard++ < 240) {
+          const dueDate = buildMonthlyDueDateForMonth(ym, dueDay);
+          const eligibleByRegistration = !regDate || dueDate >= regDate;
+          const eligibleByResume = !resumeDate || dueDate >= resumeDate;
+          if (eligibleByRegistration && eligibleByResume && (dueDate <= currentSystemToday || ym === currentSystemMonth)) {
+            dueCyclesList.push({ ym, dueDate, amount: fees });
+          }
+          ym = monthKeyOffset(ym, 1);
+        }
+      }
+
+      const cycleBalances = dueCyclesList.map(c => ({ ...c, remaining: c.amount, paid: 0 }));
+      const cycleByMonth = new Map(cycleBalances.map(c => [c.ym, c]));
+      const sortedPayments = payments
+        .map((p, index) => ({
+          p,
+          index,
+          date: String(p.payment_date || '').slice(0, 10),
+          amount: Math.max(0, Number(p.payment_amount) || 0)
+        }))
+        .filter(x => x.amount > 0 && (!x.date || x.date <= currentSystemToday))
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.index - b.index);
+
+      for (const item of sortedPayments) {
+        let amountLeft = item.amount;
+        const paymentMonth = /^\d{4}-\d{2}-\d{2}$/.test(item.date)
+          ? item.date.slice(0, 7)
+          : currentSystemMonth;
+        const sameMonthCycle = cycleByMonth.get(paymentMonth);
+
+        // القاعدة الأساسية: الدفعة تخص شهر تاريخها.
+        if (sameMonthCycle && amountLeft > 0) {
+          const applied = Math.min(sameMonthCycle.remaining, amountLeft);
+          sameMonthCycle.remaining -= applied;
+          sameMonthCycle.paid += applied;
+          amountLeft -= applied;
+        }
+
+        // إذا بقي فائض من الدفعة، يسدد أقدم المتأخرات السابقة لذلك الشهر.
+        if (amountLeft > 0) {
+          for (const cycle of cycleBalances) {
+            if (amountLeft <= 0) break;
+            if (sameMonthCycle && cycle.ym === sameMonthCycle.ym) continue;
+            if (cycle.dueDate >= currentSystemToday && cycle.ym >= paymentMonth) continue;
+            if (cycle.dueDate >= item.date && cycle.ym >= paymentMonth) continue;
+            const applied = Math.min(cycle.remaining, amountLeft);
+            cycle.remaining -= applied;
+            cycle.paid += applied;
+            amountLeft -= applied;
+          }
+        }
+      }
+
+      const totalDueThroughCurrentMonth = cycleBalances.reduce((n, c) => n + c.amount, 0);
+      const totalOutstanding = cycleBalances.reduce((n, c) => n + c.remaining, 0);
+      const currentCycle = cycleByMonth.get(currentSystemMonth) || null;
+      const priorOverdueCycles = cycleBalances.filter(c => c.ym < currentSystemMonth && c.dueDate < currentSystemToday && c.remaining > 0.001);
+      const firstOverdue = priorOverdueCycles[0] || null;
+      const isCurrentMonthOverdue = Boolean(currentCycle && currentCycle.remaining > 0.001 && currentCycle.dueDate < currentSystemToday);
+      const isCurrentMonthDueToday = Boolean(currentCycle && currentCycle.remaining > 0.001 && currentCycle.dueDate === currentSystemToday);
+      const isMonthlyInstallmentDue = Boolean(isActiveStudent && (isCurrentMonthOverdue || isCurrentMonthDueToday || firstOverdue));
+      const isMonthlyInstallmentLate = Boolean(isActiveStudent && (isCurrentMonthOverdue || firstOverdue));
+      const isMonthlyInstallmentDueToday = Boolean(isActiveStudent && isCurrentMonthDueToday && !firstOverdue && !isCurrentMonthOverdue);
+
+      let firstUnpaid = firstOverdue || (currentCycle && currentCycle.remaining > 0.001 ? currentCycle : null);
+      let daysLate = 0;
+      if (isMonthlyInstallmentLate && firstUnpaid) {
+        const a = new Date(`${firstUnpaid.dueDate}T00:00:00`);
+        const b = new Date(`${currentSystemToday}T00:00:00`);
+        daysLate = Math.max(1, Math.floor((b - a) / 86400000));
+      }
+
+      const paidThisMonth = currentCycle ? Math.max(0, currentCycle.paid) : 0;
+      const status = !isActiveStudent
+        ? (totalOutstanding > 0 ? 'partial' : 'paid')
+        : (isCurrentMonthOverdue ? 'late'
+          : (isCurrentMonthDueToday ? (currentCycle && currentCycle.remaining > 0.001 ? (currentCycle.remaining < fees ? 'partial' : 'unpaid') : 'paid')
+          : (currentCycle && currentCycle.remaining <= 0.001 ? 'paid'
+          : (currentCycle && currentCycle.dueDate > currentSystemToday ? (currentCycle.remaining < fees ? 'partial' : 'unpaid')
+          : (firstOverdue ? 'late' : 'paid')))));
+
+      return {
+        curr,
+        payments,
+        paid,
+        fees,
+        remaining: Math.max(0, totalOutstanding),
+        status,
+        latest: payments[0],
+        dueDay,
+        currentMonthDueDate,
+        lastDueDate: currentMonthDueDate,
+        firstUnpaidDueDate: firstUnpaid && isMonthlyInstallmentDue ? firstUnpaid.dueDate : '',
+        dueCycles: dueCyclesList.length,
+        expectedAmount: totalDueThroughCurrentMonth,
+        installmentAmount: fees,
+        paidThisMonth,
+        currentMonthRemaining: currentCycle ? currentCycle.remaining : 0,
+        arrearsBeforeCurrentMonth: priorOverdueCycles.reduce((n, c) => n + c.remaining, 0),
+        arrearsCycles: priorOverdueCycles.map(c => ({ ym: c.ym, dueDate: c.dueDate, remaining: c.remaining })),
+        overdueAmount: cycleBalances
+          .filter(c => c.dueDate < currentSystemToday && c.remaining > 0.001)
+          .reduce((n, c) => n + c.remaining, 0),
+        currentMonthCycle: currentCycle ? { ym: currentCycle.ym, dueDate: currentCycle.dueDate, remaining: currentCycle.remaining } : null,
+        isMonthlyInstallmentDue,
+        isMonthlyInstallmentLate,
+        isMonthlyInstallmentDueToday,
+        daysLate,
+        isRecurringMonthly
+      };
+    }
+
+    // التجزئة الخاصة: تبقى كما هي للحالات التي تم الاتفاق فيها على عدة أقساط.
+    const remaining = isActiveStudent ? Math.max(0, fees - paid) : 0;
+    const installmentAmount = fees / installmentCount;
+    const cycles = getMonthlyDueCycles(s);
+    const dueCycles = isActiveStudent ? cycles.count : 0;
+    const expectedAmount = isActiveStudent ? Math.min(fees, installmentAmount * dueCycles) : 0;
+    const hasOutstandingDue = isActiveStudent && remaining > 0 && dueCycles > 0 && paid + 0.001 < expectedAmount;
+
+    let firstUnpaidDueDate = '';
+    if (hasOutstandingDue && dueCycles > 0) {
+      const coveredCycles = Math.min(dueCycles, Math.max(0, Math.floor((paid + 0.001) / Math.max(installmentAmount, 0.000001))));
+      const ym = monthKeyOffset(regDate.slice(0, 7), coveredCycles);
+      const candidate = buildMonthlyDueDateForMonth(ym, dueDay);
+      firstUnpaidDueDate = candidate >= regDate ? candidate : regDate;
+    }
+
+    const isMonthlyInstallmentLate = Boolean(hasOutstandingDue && firstUnpaidDueDate && firstUnpaidDueDate < currentSystemToday);
+    const isMonthlyInstallmentDueToday = Boolean(hasOutstandingDue && cycles.currentMonthDueDate === currentSystemToday);
+    const isMonthlyInstallmentDue = Boolean(hasOutstandingDue);
+    let daysLate = 0;
+    if (isMonthlyInstallmentLate && firstUnpaidDueDate) {
+      const a = new Date(`${firstUnpaidDueDate}T00:00:00`);
+      const b = new Date(`${currentSystemToday}T00:00:00`);
+      daysLate = Math.max(1, Math.floor((b - a) / 86400000));
+    }
+    const overdueCycleCount = Math.max(0, dueCycles - (cycles.currentMonthDueDate && cycles.currentMonthDueDate <= currentSystemToday ? 1 : 0));
+    const overdueAmount = isActiveStudent && firstUnpaidDueDate && firstUnpaidDueDate < currentSystemToday
+      ? Math.min(remaining, installmentAmount * overdueCycleCount)
+      : 0;
     const status = remaining <= 0
       ? 'paid'
-      : (isMonthlyInstallmentDue || (s.due_date && s.due_date < currentSystemToday)
-          ? 'late'
-          : (paid > 0 ? 'partial' : 'unpaid'));
+      : (isMonthlyInstallmentLate ? 'late' : (hasOutstandingDue ? (paid > 0 ? 'partial' : 'unpaid') : (paid > 0 ? 'partial' : 'unpaid')));
 
     return {
-      curr,
-      payments,
-      paid,
-      fees,
-      remaining,
-      status,
-      latest: payments[0],
-      dueDay,
-      currentMonthDueDate,
-      isMonthlyInstallmentDue
+      curr, payments, paid, fees, remaining, status, latest: payments[0], dueDay,
+      currentMonthDueDate: cycles.currentMonthDueDate,
+      lastDueDate: cycles.lastDueDate,
+      firstUnpaidDueDate, dueCycles, expectedAmount, installmentAmount,
+      isMonthlyInstallmentDue, isMonthlyInstallmentLate, isMonthlyInstallmentDueToday,
+      daysLate, overdueAmount, isRecurringMonthly
     };
   }
 
@@ -3778,14 +4255,14 @@
   }
 
   function updateDueDayPreview() {
-    const val = $('due-date').value;
+    const input = $('due-day-input');
     const prev = $('due-day-preview');
-    if (!prev) return;
-    if (val && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
-      const d = Number(val.split('-')[2]) || 1;
-      prev.textContent = `تاريخ التسجيل: ${shortDate(val)} — موعد استحقاق القسط الشهري سيكون في يوم (${d}) من كل شهر لتنبيهك بالدفع.`;
+    if (!input || !prev) return;
+    const d = Math.min(31, Math.max(1, Math.floor(Number(input.value) || 0)));
+    if (d) {
+      prev.textContent = `موعد استحقاق القسط الشهري سيكون في يوم (${d}) من كل شهر. لا يتم حفظ تاريخ تسجيل الطالب.`;
     } else {
-      prev.textContent = 'يُثبّت يوم الاستحقاق الشهري تلقائياً بنفس يوم تسجيل الطالب لتنبيهك عند حلول موعد الدفع في كل شهر.';
+      prev.textContent = 'حدد يوم استحقاق القسط من كل شهر، مثل يوم 19. لا يتم حفظ تاريخ تسجيل الطالب.';
     }
   }
 
@@ -3822,6 +4299,12 @@
       if (realToday !== currentSystemToday) {
         const wasLive = (activeDate === currentSystemToday);
         const monthChanged = (realMonth !== currentSystemMonth);
+        if (monthChanged) {
+          const completedMonth = previousMonthOf(realMonth);
+          if (!isMasterAdmin && BRANCH_IDS.includes(activeBranchForWrite) && completedMonth) {
+            archiveMonthForBranch(activeBranchForWrite, completedMonth);
+          }
+        }
         currentSystemToday = realToday;
         currentSystemMonth = realMonth;
         if (wasLive) {
@@ -3887,7 +4370,7 @@
     const isExpense = (t === 'expense');
 
     $('tx-income-category-field').style.display = isIncome ? 'block' : 'none';
-    $('tx-student-name-field').style.display = isIncome ? 'block' : 'none';
+    $('tx-student-name-field').style.display = (isIncome && $('tx-income-category').value !== 'أخرى') ? 'block' : 'none';
     $('tx-beneficiary-field').style.display = isExpense ? 'block' : 'none';
     $('tx-source-field').style.display = (isExpense || isSalary) ? 'block' : 'none';
     $('salary-adjust-box').style.display = isSalary ? 'block' : 'none';
@@ -3899,8 +4382,9 @@
 
     if (autoRefIfNeeded && !editingFinanceId) {
       if (isIncome || isExpense || isSalary) {
-        $('tx-ref').value = generateNextReceiptNumber(t);
-        $('tx-ref-hint').textContent = 'رقم إيصال متسلسل مُولَّد تلقائياً ويمكن تعديله عند الحاجة.';
+        const noReceipt = isIncome && $('tx-income-category').value === 'أخرى';
+        $('tx-ref').value = noReceipt ? '' : generateNextReceiptNumber(t);
+        $('tx-ref-hint').textContent = noReceipt ? 'هذا النوع يسجل كـ وارد بدون وصل، لذلك لا يتم إنشاء رقم إيصال.' : 'رقم إيصال متسلسل مُولَّد تلقائياً ويمكن تعديله عند الحاجة.';
       } else {
         $('tx-ref').value = '';
         $('tx-ref-hint').textContent = 'رقم المستند أو الإيصال (اختياري).';
@@ -3948,16 +4432,18 @@
 
   function renderReceivablesVault(allStudents) {
     const rows = allStudents.map(s => ({student: s, fig: figures(s)}));
+    // خزانة المتأخرات تعرض المتأخر فعلياً فقط، ولا تضم قسط الشهر الحالي
+    // إذا كان مستحقاً اليوم أو لم يتجاوز موعده بعد.
     const remByCurr = {IQD: 0, USD: 0};
     for (const x of rows) {
-      remByCurr[x.fig.curr] += x.fig.remaining;
+      remByCurr[x.fig.curr] += Math.max(0, Number(x.fig.overdueAmount) || 0);
     }
-    const dueStudents = rows.filter(x => x.fig.remaining > 0);
+    const dueStudents = rows.filter(x => (Number(x.fig.overdueAmount) || 0) > 0.001);
 
     $('student-receivables-totals-box').innerHTML = `
       <span id="student-receivables-total" style="color:var(--red)">${escapeHtml(formatCurrency(remByCurr.IQD, 'IQD'))}</span>
       <span id="student-receivables-total-usd" style="color:var(--red)">${escapeHtml(formatCurrency(remByCurr.USD, 'USD'))}</span>
-      <span id="student-receivables-count">${escapeHtml(nf.format(dueStudents.length))} طالب مطلوب</span>
+      <span id="student-receivables-count">${escapeHtml(nf.format(dueStudents.length))} طالب متأخر</span>
     `;
 
     const q = $('receivables-search-input').value.trim().toLocaleLowerCase('ar');
@@ -4114,9 +4600,9 @@
       `;
     }
 
-    const cat = item.income_category === 'أقساط' ? 'أقساط' : 'تشخيص';
+    const cat = ['تشخيص','أقساط','أخرى'].includes(item.income_category) ? item.income_category : 'تشخيص';
     const isInstallments = (cat === 'أقساط');
-    const typeLabel = `إيصال قبض — ${cat}`;
+    const typeLabel = cat === 'أخرى' ? 'وارد بدون وصل' : `إيصال قبض — ${cat}`;
     const studentName = item.student_name || '—';
     const detailsText = item.title || '—';
     const topNotesHtml = `
@@ -4173,7 +4659,7 @@
     } else if (item.record_type === 'salary') {
       titleText = `إيصال راتب — معهد دار العطاء (${receiptNo})`;
     } else {
-      const cat = item.income_category === 'أقساط' ? 'أقساط' : 'تشخيص';
+      const cat = ['تشخيص','أقساط','أخرى'].includes(item.income_category) ? item.income_category : 'تشخيص';
       titleText = `إيصال قبض (${cat}) — معهد دار العطاء (${receiptNo})`;
     }
 
@@ -4253,53 +4739,43 @@
     $('reserve-balance-iqd').textContent = formatCurrency(reserve.IQD, 'IQD');
     $('reserve-balance-usd').textContent = formatCurrency(reserve.USD, 'USD');
 
-    const monthResetAt = Number(monthlyDashboardResetMarkers?.[activeMonth]?.resetAt || 0);
-    const isCreatedAfterMonthlyReset = r => !monthResetAt || (Date.parse(String(r?.created_at || '')) > monthResetAt);
-    const monthStudentPayments = pool.filter(r => r && r.record_type === 'payment' && !r.linked_finance_id && String(r.payment_date || '').slice(0, 7) === activeMonth && isCreatedAfterMonthlyReset(r));
-    const monthFinance = financeEntries().filter(r => String(r.tx_date || '').slice(0, 7) === activeMonth && isCreatedAfterMonthlyReset(r));
-
-    const monthIncome = {IQD:0, USD:0};
-    const monthGeneralExpense = {IQD:0, USD:0};
-    const monthGeneralSalary = {IQD:0, USD:0};
-
-    for (const p of monthStudentPayments) {
-      const c = p.currency === 'USD' ? 'USD' : 'IQD';
-      monthIncome[c] += Number(p.payment_amount) || 0;
-    }
-    for (const r of monthFinance) {
-      const c = r.currency === 'USD' ? 'USD' : 'IQD';
-      const amt = Number(r.amount) || 0;
-      const fromReserve = (r.source === 'reserve');
-      if (r.record_type === 'income') monthIncome[c] += amt;
-      if (r.record_type === 'expense' && !fromReserve) monthGeneralExpense[c] += amt;
-      if (r.record_type === 'salary' && !fromReserve) monthGeneralSalary[c] += amt;
-    }
-
-    $('sum-month-income-iqd').textContent = formatCurrency(monthIncome.IQD, 'IQD');
-    $('sum-month-income-usd').textContent = formatCurrency(monthIncome.USD, 'USD');
-    $('sum-month-expense-iqd').textContent = formatCurrency(monthGeneralExpense.IQD, 'IQD');
-    $('sum-month-expense-usd').textContent = formatCurrency(monthGeneralExpense.USD, 'USD');
-    $('sum-month-salary-iqd').textContent = formatCurrency(monthGeneralSalary.IQD, 'IQD');
-    $('sum-month-salary-usd').textContent = formatCurrency(monthGeneralSalary.USD, 'USD');
-
-    const monthNetIqd = monthIncome.IQD - (monthGeneralExpense.IQD + monthGeneralSalary.IQD);
-    const monthNetUsd = monthIncome.USD - (monthGeneralExpense.USD + monthGeneralSalary.USD);
-    $('sum-month-net-iqd').textContent = formatCurrency(monthNetIqd, 'IQD');
-    $('sum-month-net-usd').textContent = formatCurrency(monthNetUsd, 'USD');
+    updateMonthlyArchiveForCurrentBranch();
+    const resetBtn = $('reset-month-dashboard-btn');
+    if (resetBtn) resetBtn.style.display = isMasterAdmin ? 'inline-flex' : 'none';
+    const monthDashboard = getMonthlyDashboardForActiveView(activeMonth);
+    const monthIsArchived = !isCurrentMonth;
+    $('month-archive-badge').textContent = monthIsArchived ? 'شهر مؤرشف' : 'شهر نشط';
+    $('sum-month-income-iqd').textContent = formatCurrency(monthDashboard.income.IQD, 'IQD');
+    $('sum-month-income-usd').textContent = formatCurrency(monthDashboard.income.USD, 'USD');
+    $('sum-month-expense-iqd').textContent = formatCurrency(monthDashboard.expense.IQD, 'IQD');
+    $('sum-month-expense-usd').textContent = formatCurrency(monthDashboard.expense.USD, 'USD');
+    $('sum-month-salary-iqd').textContent = formatCurrency(monthDashboard.salary.IQD, 'IQD');
+    $('sum-month-salary-usd').textContent = formatCurrency(monthDashboard.salary.USD, 'USD');
+    $('sum-month-net-iqd').textContent = formatCurrency(monthDashboard.net.IQD, 'IQD');
+    $('sum-month-net-usd').textContent = formatCurrency(monthDashboard.net.USD, 'USD');
 
     updateEmployeeNamesToggleButton();
     updateEmployeeListToggleButton();
     const allEmployees = employees();
     const empQuery = $('employee-search-input') ? $('employee-search-input').value.trim().toLocaleLowerCase('ar') : '';
-    const filteredEmployees = empQuery
-      ? allEmployees.filter(emp =>
-          [emp.employee_name, emp.role, emp.notes].some(v => String(v || '').toLocaleLowerCase('ar').includes(empQuery))
-        )
-      : allEmployees;
+    const dueOnly = $('employee-due-only') ? $('employee-due-only').checked : false;
+    const dueEmployees = allEmployees.filter(emp => {
+      const due = isEmployeeSalaryDue(emp);
+      return due.isDueDateReached && !due.isSettled;
+    });
+    const filteredEmployees = allEmployees.filter(emp => {
+      const matchesSearch = !empQuery || [emp.employee_name, emp.role, emp.notes].some(v => String(v || '').toLocaleLowerCase('ar').includes(empQuery));
+      const due = isEmployeeSalaryDue(emp);
+      const matchesDue = !dueOnly || (due.isDueDateReached && !due.isSettled);
+      return matchesSearch && matchesDue;
+    });
 
-    $('employee-count').textContent = empQuery
-      ? `${nf.format(filteredEmployees.length)} من ${nf.format(allEmployees.length)} موظف`
-      : `${nf.format(allEmployees.length)} موظف`;
+    if ($('employee-due-count')) $('employee-due-count').textContent = nf.format(dueEmployees.length);
+    $('employee-count').textContent = dueOnly
+      ? `${nf.format(filteredEmployees.length)} مستحق من ${nf.format(allEmployees.length)} موظف`
+      : (empQuery
+        ? `${nf.format(filteredEmployees.length)} من ${nf.format(allEmployees.length)} موظف`
+        : `${nf.format(allEmployees.length)} موظف`);
 
     if (!employeeListExpanded) {
       $('employee-list').innerHTML = `<div class="employee-list-collapsed-note">قائمة الموظفين مخفية حالياً (${nf.format(filteredEmployees.length)} موظف). اضغط على "إظهار القائمة" لعرضها.</div>`;
@@ -4314,7 +4790,7 @@
             ? `<span class="tag due-now">مستحق الصرف (يوم ${escapeHtml(due.payDay)} من الشهر)</span>`
             : `<span class="tag source-general">موعد الاستحقاق: يوم ${escapeHtml(due.payDay)}</span>`);
         return `
-          <div class="entry-row">
+          <div class="entry-row" data-key="${escapeHtml(emp.employee_key)}">
             <div>
               <strong>${escapeHtml(displayName)}</strong>
               ${branchBadgeHtml(emp.branch_id)}
@@ -4336,7 +4812,7 @@
       }).join('');
     } else {
       $('employee-list').innerHTML = allEmployees.length
-        ? `<div class="empty">لا يوجد موظف مطابق للبحث "${escapeHtml($('employee-search-input').value.trim())}".</div>`
+        ? `<div class="empty">${dueOnly ? 'لا يوجد موظفون مستحقون للراتب حاليًا.' : `لا يوجد موظف مطابق للبحث "${escapeHtml($('employee-search-input').value.trim())}".`}</div>`
         : `<div class="empty">لا يوجد موظفون مضافون بعد.</div>`;
     }
 
@@ -4347,7 +4823,9 @@
         const curr = item.currency === 'USD' ? 'USD' : 'IQD';
         const currLabel = curr === 'USD' ? 'دولار ($)' : 'دينار (IQD)';
         const catTag = (item.record_type === 'income' && item.income_category)
-          ? `<span class="tag source-general">قبض: ${escapeHtml(item.income_category)} · ${escapeHtml(currLabel)}</span>`
+          ? (item.income_category === 'أخرى'
+              ? `<span class="tag source-general">وارد: أخرى · بدون وصل · ${escapeHtml(currLabel)}</span>`
+              : `<span class="tag source-general">قبض: ${escapeHtml(item.income_category)} · ${escapeHtml(currLabel)}</span>`)
           : `<span class="tag source-general">${escapeHtml(currLabel)}</span>`;
         const srcTag = (item.record_type === 'expense' || item.record_type === 'salary')
           ? `<span class="tag ${item.source === 'reserve' ? 'source-reserve' : 'source-general'}">${item.source === 'reserve' ? 'من خزانة الاحتياطي' : 'من الصندوق العام'}</span>`
@@ -4355,10 +4833,10 @@
         const refText = item.ref ? ` · إيصال #${escapeHtml(item.ref)}` : '';
         const studentTagText = (item.record_type === 'income' && item.student_name) ? ` · الطالب: ${escapeHtml(item.student_name)}` : '';
         const beneficiaryText = (item.record_type === 'expense' && item.beneficiary) ? ` · صُرف لـ: ${escapeHtml(item.beneficiary)}` : '';
-        const canPrintReceipt = (item.record_type === 'income' || item.record_type === 'expense' || item.record_type === 'salary');
+        const canPrintReceipt = (item.record_type === 'income' && item.income_category !== 'أخرى') || item.record_type === 'expense' || item.record_type === 'salary';
 
         return `
-          <div class="entry-row">
+          <div class="entry-row" data-id="${escapeHtml(item.__backendId)}">
             <div>
               <strong>${escapeHtml(item.title)}</strong>
               ${branchBadgeHtml(item.branch_id)}
@@ -4393,14 +4871,18 @@
     for (const s of allStudents) {
       feesByCurr[getStudentCurrency(s)] += Math.max(0, Number(s.total_fees) || 0);
     }
-    const monthlyDueCount = allStudents.filter(s => figures(s).isMonthlyInstallmentDue).length;
+    const dueRows = allStudents.map(s => figures(s)).filter(f => f.isMonthlyInstallmentDue);
+    const monthlyDueCount = dueRows.length;
+    const lateCount = dueRows.filter(f => f.isMonthlyInstallmentLate).length;
 
     $('student-count').textContent = `${nf.format(allStudents.length)} طالب`;
     $('students-total-fees-badge').textContent = `إجمالي الرسوم: ${formatCurrency(feesByCurr.IQD, 'IQD')} · ${formatCurrency(feesByCurr.USD, 'USD')}`;
     const dueAlertBadge = $('students-monthly-due-count');
     if (monthlyDueCount > 0) {
       dueAlertBadge.style.display = 'inline-flex';
-      dueAlertBadge.textContent = `${nf.format(monthlyDueCount)} طالب مستحق الدفع هذا الشهر`;
+      dueAlertBadge.textContent = lateCount > 0
+        ? `${nf.format(monthlyDueCount)} طالب مستحق · ${nf.format(lateCount)} متأخر`
+        : `${nf.format(monthlyDueCount)} طالب مستحق الدفع هذا الشهر`;
     } else {
       dueAlertBadge.style.display = 'none';
     }
@@ -4428,6 +4910,9 @@
 
     renderSideNotes();
     refreshIcons();
+    setupBulkSelectionUI('student-list','students','article.student','data-key','الطلاب');
+    setupBulkSelectionUI('employee-list','employees','.entry-row','data-key','الموظفين');
+    setupBulkSelectionUI('finance-list','finance','.entry-row','data-id','الحركات');
   }
 
   function card(s) {
@@ -4440,11 +4925,36 @@
     const toggleLabel = enroll === 'active' ? 'تحويل إلى تارك' : 'تحويل إلى نشط';
     const currLabel = f.curr === 'USD' ? 'دولار ($)' : 'دينار (IQD)';
 
-    const monthlyDueAlertTag = f.isMonthlyInstallmentDue
-      ? `<span class="tag due-now">تنبيه: مستحق دفع قسط الشهر (يوم ${escapeHtml(f.dueDay)} من كل شهر)</span>`
-      : (f.dueDay && f.remaining > 0 && enroll === 'active'
-          ? `<span class="tag source-general">موعد القسط الشهري: يوم ${escapeHtml(f.dueDay)}</span>`
-          : '');
+    const arrearsNote = f.arrearsCycles && f.arrearsCycles.length
+      ? f.arrearsCycles.map(c => `<span class="tag due-now">متأخر من قسط شهر ${escapeHtml(String(Number(c.ym.slice(5, 7))))}: ${escapeHtml(formatCurrency(c.remaining, f.curr))}</span>`).join('')
+      : '';
+    const currentMonthNumber = Number(String(f.currentMonthCycle?.ym || currentSystemMonth).slice(5, 7)) || 0;
+    const currentMonthRemaining = Number(f.currentMonthCycle?.remaining ?? 0);
+    // حالة القسط الحالي تُحسب من تاريخ استحقاق الشهر الحالي فقط،
+    // ولا تتأثر بوجود متأخرات من الأشهر السابقة.
+    const currentMonthDueDate = f.currentMonthCycle?.dueDate || '';
+    const monthlyStatusLabel = f.isRecurringMonthly && enroll === 'active'
+      ? (currentMonthRemaining <= 0.001
+          ? `قسط شهر ${currentMonthNumber} مدفوع بالكامل`
+          : (currentMonthDueDate > currentSystemToday
+              ? (currentMonthRemaining < f.fees
+                  ? `قسط شهر ${currentMonthNumber} مدفوع جزئيًا — المتبقي ${formatCurrency(currentMonthRemaining, f.curr)}`
+                  : `قسط شهر ${currentMonthNumber} لم يستحق بعد`)
+              : (currentMonthDueDate === currentSystemToday
+                  ? (currentMonthRemaining < f.fees
+                      ? `قسط شهر ${currentMonthNumber} مدفوع جزئيًا — المتبقي ${formatCurrency(currentMonthRemaining, f.curr)}`
+                      : `قسط شهر ${currentMonthNumber} مستحق اليوم`)
+                  : `قسط شهر ${currentMonthNumber} متأخر — المتبقي ${formatCurrency(currentMonthRemaining, f.curr)}`)))
+      : names[f.status];
+    const monthlyDueAlertTag = f.isMonthlyInstallmentLate
+      ? `${arrearsNote}<span class="tag due-now">تنبيه: الطالب متأخر عن القسط الشهري منذ ${escapeHtml(shortDate(f.firstUnpaidDueDate))} — ${escapeHtml(String(f.daysLate))} يوم</span>`
+      : (f.isMonthlyInstallmentDueToday
+          ? `${arrearsNote}<span class="tag due-now">تنبيه: قسط الطالب مستحق اليوم (يوم ${escapeHtml(f.dueDay)} من كل شهر)</span>`
+          : (f.isMonthlyInstallmentDue
+              ? `${arrearsNote}<span class="tag due-now">تنبيه: يوجد قسط شهري مستحق على الطالب</span>`
+              : (f.dueDay && f.remaining > 0 && enroll === 'active'
+                  ? `${arrearsNote}<span class="tag source-general">موعد القسط الشهري: يوم ${escapeHtml(f.dueDay)} من كل شهر</span>`
+                  : arrearsNote)));
 
     const history = f.payments.length
       ? f.payments.map(p => `<div class="payment-row"><div><strong>${escapeHtml(formatCurrency(p.payment_amount, p.currency || f.curr))}</strong><br><small>${escapeHtml(shortDate(p.payment_date))} · ${escapeHtml(p.payment_method || 'طريقة غير محددة')}${p.receipt_number ? ' · إيصال ' + escapeHtml(p.receipt_number) : ''}${p.notes ? ' · ' + escapeHtml(p.notes) : ''}</small></div>${isMasterAdmin ? '' : `<button type="button" class="btn small danger" data-action="request-pin-delete" data-id="${escapeHtml(p.__backendId)}" data-label="دفعة بقيمة ${escapeHtml(formatCurrency(p.payment_amount, p.currency || f.curr))}">حذف</button>`}</div>`).join('')
@@ -4454,25 +4964,22 @@
       <div class="student-main">
         <div class="student-top">
           <div class="identity">
-            <div class="avatar" aria-hidden="true">${escapeHtml((s.student_name || 'ط').trim().charAt(0))}</div>
             <div>
               <h3>${escapeHtml(s.student_name)} ${branchBadgeHtml(s.branch_id)} <span class="tag enroll-${enroll}">${escapeHtml(enrollmentNames[enroll])}</span> <span class="tag source-general">${escapeHtml(currLabel)}</span> ${monthlyDueAlertTag}</h3>
               <p>رقم الطالب: ${escapeHtml(s.student_number)} · ${escapeHtml(s.level)}</p>
             </div>
           </div>
-          <span class="pill ${f.status}">${names[f.status]}</span>
+          <span class="pill ${f.status}">${escapeHtml(monthlyStatusLabel)}</span>
         </div>
         <div class="figures">
           <div><span>إجمالي الرسوم</span><strong>${escapeHtml(formatCurrency(f.fees, f.curr))}</strong></div>
           <div><span>قيمة القسط</span><strong>${escapeHtml(formatCurrency(f.fees / installments, f.curr))}</strong></div>
-          <div><span>المبلغ المدفوع</span><strong>${escapeHtml(formatCurrency(f.paid, f.curr))}</strong></div>
           <div class="remaining"><span>المتبقي</span><strong>${escapeHtml(formatCurrency(f.remaining, f.curr))}</strong></div>
         </div>
         <div class="student-bottom">
-          <small>الاستحقاق الشهري: ${f.dueDay ? `يوم ${escapeHtml(f.dueDay)} (${escapeHtml(shortDate(f.currentMonthDueDate))})` : escapeHtml(shortDate(s.due_date))} · آخر دفعة: ${escapeHtml(shortDate(latest?.payment_date))}</small>
+          <small>الاستحقاق الشهري: ${f.dueDay ? `يوم ${escapeHtml(f.dueDay)} من كل شهر (${escapeHtml(shortDate(f.currentMonthDueDate))})` : escapeHtml(shortDate(s.due_date))} ${f.isMonthlyInstallmentLate ? `· متأخر ${escapeHtml(String(f.daysLate))} يوم` : ''} · آخر دفعة: ${escapeHtml(shortDate(latest?.payment_date))}</small>
           ${isMasterAdmin ? '' : `
             <div class="row-actions">
-              <button type="button" class="btn small primary" data-action="payment" data-key="${key}"><i data-lucide="plus"></i> إضافة دفعة</button>
               <button type="button" class="btn small ghost" data-action="toggle-enrollment" data-key="${key}" data-next="${nextEnroll}">${escapeHtml(toggleLabel)}</button>
               <button type="button" class="btn small" data-action="edit" data-key="${key}">تعديل</button>
               <button type="button" class="btn small danger" data-action="request-pin-delete" data-id="${escapeHtml(s.__backendId)}" data-label="الطالب ${escapeHtml(s.student_name)}">حذف</button>
@@ -4574,8 +5081,12 @@
     const curr = $('student-currency').value === 'USD' ? 'USD' : 'IQD';
     const installmentCount = Math.max(1, Math.floor(Number($('installment-count').value) || 1));
     const enrollmentStatus = $('student-enrollment-status').value === 'left' ? 'left' : 'active';
-    const regDate = $('due-date').value || activeDate;
-    const dueDay = Math.min(31, Math.max(1, Number(regDate.split('-')[2]) || 1));
+    const dueDay = Math.min(31, Math.max(1, Math.floor(Number($('due-day-input').value) || 0)));
+    const old = editingKey ? pool.find(r => r.record_type === 'student' && r.student_key === editingKey) : null;
+    if (!dueDay) {
+      notify('يرجى إدخال يوم استحقاق القسط من 1 إلى 31.', true);
+      return;
+    }
     const fields = {
       branch_id: activeBranchForWrite,
       student_number: number,
@@ -4587,16 +5098,15 @@
       total_fees: totalFees,
       currency: curr,
       installment_count: installmentCount,
-      registration_date: regDate,
+      monthly_installment_amount: installmentCount === 1 ? (Number(old?.monthly_installment_amount) > 0 ? Number(old.monthly_installment_amount) : totalFees) : null,
       monthly_due_day: dueDay,
-      due_date: regDate,
+      due_date: old?.due_date || '',
       notes: $('student-notes').value.trim()
     };
-    const old = editingKey ? pool.find(r => r.record_type === 'student' && r.student_key === editingKey) : null;
     const studentKey = editingKey || makeId('st');
     const payload = editingKey
       ? {...old, ...fields}
-      : {__backendId: studentKey, record_type: 'student', student_key: studentKey, created_at: `${regDate}T12:00:00.000Z`, ...fields};
+      : {__backendId: studentKey, record_type: 'student', student_key: studentKey, created_at: new Date().toISOString(), ...fields};
 
     const nextPool = editingKey
       ? pool.map(r => (r.record_type === 'student' && r.student_key === editingKey) ? payload : r)
@@ -4661,40 +5171,7 @@
     editingEmployeeKey = null;
   }
 
-  function savePayment(e) {
-    e.preventDefault();
-    if (isMasterAdmin) return;
-    const student = findStudent(payingKey);
-    if (!student) { notify('لم يعد سجل الطالب متاحًا.', true); return; }
-    const amount = Number($('payment-amount').value);
-    const curr = $('payment-currency').value === 'USD' ? 'USD' : 'IQD';
-    const fig = figures(student);
-    if (Number.isNaN(amount) || amount <= 0 || (curr === fig.curr && amount > fig.remaining + 0.001)) {
-      notify('يجب أن يكون مبلغ الدفعة أكبر من صفر ولا يتجاوز المتبقي.', true);
-      return;
-    }
-    const pDate = $('payment-date').value || activeDate;
-    const payRecord = {
-      __backendId: makeId('pay'),
-      branch_id: activeBranchForWrite,
-      record_type: 'payment',
-      student_key: payingKey,
-      payment_amount: amount,
-      currency: curr,
-      payment_date: pDate,
-      payment_method: $('payment-method').value,
-      receipt_number: $('receipt-number').value.trim(),
-      notes: $('payment-notes').value.trim(),
-      created_at: new Date().toISOString()
-    };
-    const nextPool = [...(branchRecords[activeBranchForWrite] || []), payRecord];
-    persistBranchLocal(activeBranchForWrite, nextPool);
-    close('payment-overlay');
-    setActiveDate(pDate);
-    notify(`تم تسجيل الدفعة (${formatCurrency(amount, curr)}) في تاريخ ${shortDate(pDate)}.`);
-  }
-
-  function syncLinkedInstallmentPayment(pool, financeId, studentName, amount, curr, txDate, method, ref, notes) {
+  function syncLinkedInstallmentPaymentfunction syncLinkedInstallmentPayment(pool, financeId, studentName, amount, curr, txDate, method, ref, notes) {
     let next = pool.filter(r => !(r && r.record_type === 'payment' && r.linked_finance_id === financeId));
     const matchedStudent = pool.find(r => r && r.record_type === 'student' && String(r.student_name || '').trim().toLocaleLowerCase('ar') === String(studentName || '').trim().toLocaleLowerCase('ar'));
     if (!matchedStudent) return { pool: next, matchedStudent: null };
@@ -4724,7 +5201,7 @@
     let pool = [...(branchRecords[activeBranchForWrite] || [])];
     const type = $('tx-type').value;
     const curr = $('tx-currency').value === 'USD' ? 'USD' : 'IQD';
-    const incomeCategory = type === 'income' ? ($('tx-income-category').value === 'أقساط' ? 'أقساط' : 'تشخيص') : '';
+    const incomeCategory = type === 'income' ? (['تشخيص','أقساط','أخرى'].includes($('tx-income-category').value) ? $('tx-income-category').value : 'تشخيص') : '';
     const studentName = type === 'income' ? $('tx-student-name').value.trim() : '';
     const empObj = type === 'salary' && $('finance-form').dataset.employeeKey
       ? findEmployee($('finance-form').dataset.employeeKey)
@@ -4742,9 +5219,10 @@
     const finalAmount = type === 'salary' ? Math.max(0, baseAmount + bonus - deduction) : baseAmount;
     const employeeKey = $('finance-form').dataset.employeeKey || '';
     let ref = $('tx-ref').value.trim();
-    if (!ref && (type === 'income' || type === 'expense' || type === 'salary')) {
+    if (!ref && ((type === 'income' && incomeCategory !== 'أخرى') || type === 'expense' || type === 'salary')) {
       ref = generateNextReceiptNumber(type, editingFinanceId);
     }
+    if (type === 'income' && incomeCategory === 'أخرى') ref = '';
 
     if (!title || Number.isNaN(baseAmount) || baseAmount <= 0 || finalAmount <= 0) {
       notify('يرجى إدخال البيان ومبلغ صحيح أكبر من صفر.', true);
@@ -4842,6 +5320,102 @@
       : `تم حفظ ${txLabels[type]}${ref ? ' برقم إيصال ' + ref : ''} في تاريخ ${shortDate(txDate)}.`);
   }
 
+  function setupBulkSelectionUI(containerId, scope, itemSelector, idAttr, emptyLabel) {
+    const container = $(containerId);
+    if (!container || isMasterAdmin) return;
+    const oldBar = container.querySelector(':scope > .bulk-actions-bar');
+    if (oldBar) oldBar.remove();
+    const items = [...container.querySelectorAll(itemSelector)];
+    if (!items.length) return;
+    const bar = document.createElement('div');
+    bar.className = 'bulk-actions-bar';
+    bar.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);';
+    bar.innerHTML = `
+      <label style="display:flex;align-items:center;gap:7px;font-weight:800;cursor:pointer">
+        <input type="checkbox" data-bulk-master="${scope}" style="width:18px;height:18px"> تحديد الكل
+      </label>
+      <button type="button" class="btn small danger" data-bulk-delete="${scope}">حذف المحدد</button>
+      <span class="hint" data-bulk-count="${scope}">لم يتم تحديد أي سجل</span>
+    `;
+    container.prepend(bar);
+    items.forEach(item => {
+      const id = item.getAttribute(idAttr);
+      if (!id) return;
+      const box = document.createElement('label');
+      box.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-weight:800;cursor:pointer;';
+      box.innerHTML = `<input type="checkbox" class="bulk-select" data-bulk-scope="${scope}" data-bulk-id="${escapeHtml(id)}" style="width:18px;height:18px">`;
+      const target = item.querySelector('.student-top') || item.querySelector('.entry-row') || item.firstElementChild;
+      if (target) target.prepend(box); else item.prepend(box);
+    });
+    const update = () => {
+      const boxes = [...container.querySelectorAll(`.bulk-select[data-bulk-scope="${scope}"]`)];
+      const checked = boxes.filter(b => b.checked);
+      const master = container.querySelector(`[data-bulk-master="${scope}"]`);
+      if (master) master.checked = boxes.length > 0 && checked.length === boxes.length;
+      const count = container.querySelector(`[data-bulk-count="${scope}"]`);
+      if (count) count.textContent = checked.length ? `تم تحديد ${checked.length} سجل` : 'لم يتم تحديد أي سجل';
+    };
+    container.querySelector(`[data-bulk-master="${scope}"]`).addEventListener('change', e => {
+      container.querySelectorAll(`.bulk-select[data-bulk-scope="${scope}"]`).forEach(b => b.checked = e.target.checked);
+      update();
+    });
+    container.querySelectorAll(`.bulk-select[data-bulk-scope="${scope}"]`).forEach(b => b.addEventListener('change', update));
+    container.querySelector(`[data-bulk-delete="${scope}"]`).addEventListener('click', () => {
+      const ids = [...container.querySelectorAll(`.bulk-select[data-bulk-scope="${scope}"]:checked`)].map(b => b.dataset.bulkId).filter(Boolean);
+      if (!ids.length) { notify('حدد سجلاً واحداً على الأقل للحذف.', true); return; }
+      pendingDeleteIds = ids;
+      bulkDeleteScope = scope;
+      $('delete-pin-form').reset();
+      $('delete-pin-desc').textContent = `سيتم نقل ${ids.length} سجل إلى سلة المحذوفات. لإتمام الحذف أدخل رمز الأمان المكون من 4 أرقام.`;
+      open('delete-pin-overlay');
+    });
+  }
+
+  function setupTrashBulkSelectionUI() {
+    const container = $('trash-list');
+    if (!container || isMasterAdmin) return;
+    const items = [...container.querySelectorAll('[data-trash-row]')];
+    if (!items.length) return;
+    const bar = document.createElement('div');
+    bar.className = 'bulk-actions-bar';
+    bar.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);';
+    bar.innerHTML = `<label style="display:flex;align-items:center;gap:7px;font-weight:800;cursor:pointer"><input type="checkbox" id="trash-select-all" style="width:18px;height:18px"> تحديد الكل</label><button type="button" class="btn small primary" id="trash-restore-selected">استرجاع المحدد</button><button type="button" class="btn small danger" id="trash-delete-selected">حذف المحدد نهائياً</button><span class="hint" id="trash-bulk-count">لم يتم تحديد أي سجل</span>`;
+    container.prepend(bar);
+    items.forEach(item => {
+      const id=item.dataset.trashIdRow;
+      const box=document.createElement('label');
+      box.style.cssText='display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-weight:800;cursor:pointer;';
+      box.innerHTML=`<input type="checkbox" class="trash-bulk-select" data-trash-id="${escapeHtml(id)}" style="width:18px;height:18px">`;
+      item.firstElementChild?.prepend(box);
+    });
+    const update = () => {
+      const boxes=[...container.querySelectorAll('.trash-bulk-select')], checked=boxes.filter(b=>b.checked);
+      $('trash-select-all').checked=boxes.length>0&&checked.length===boxes.length;
+      $('trash-bulk-count').textContent=checked.length?`تم تحديد ${checked.length} سجل`:'لم يتم تحديد أي سجل';
+    };
+    $('trash-select-all').addEventListener('change',e=>{container.querySelectorAll('.trash-bulk-select').forEach(b=>b.checked=e.target.checked);update();});
+    container.querySelectorAll('.trash-bulk-select').forEach(b=>b.addEventListener('change',update));
+    $('trash-restore-selected').addEventListener('click',()=>{
+      const ids=[...container.querySelectorAll('.trash-bulk-select:checked')].map(b=>b.dataset.trashId);
+      if(!ids.length){notify('حدد سجلاً واحداً على الأقل للاسترجاع.',true);return;}
+      const currentTrash=branchTrash[activeBranchForWrite]||[];
+      const idSet=new Set(ids); const targets=currentTrash.filter(t=>idSet.has(t.__trashId));
+      const restored=targets.map(({__trashId,deleted_at,...rest})=>({...rest,branch_id:activeBranchForWrite}));
+      persistTrashLocal(activeBranchForWrite,currentTrash.filter(t=>!idSet.has(t.__trashId)));
+      persistBranchLocal(activeBranchForWrite,[...(branchRecords[activeBranchForWrite]||[]),...restored]);
+      renderTrashModal(); refresh(); notify(`تم استرجاع ${restored.length} سجل من سلة المحذوفات.`);
+    });
+    $('trash-delete-selected').addEventListener('click',()=>{
+      const ids=[...container.querySelectorAll('.trash-bulk-select:checked')].map(b=>b.dataset.trashId);
+      if(!ids.length){notify('حدد سجلاً واحداً على الأقل للحذف النهائي.',true);return;}
+      pendingPermanentTrashIds=ids;
+      $('trash-permanent-pin-form').reset();
+      $('trash-permanent-pin-error').textContent='';
+      $('trash-permanent-pin-desc').textContent=`سيتم الحذف النهائي لـ ${ids.length} سجل. لا يمكن التراجع بعد هذا الإجراء.`;
+      open('trash-permanent-pin-overlay');
+    });
+  }
+
   function openDeletePinModal(id, label) {
     if (isMasterAdmin) return;
     const pool = branchRecords[activeBranchForWrite] || [];
@@ -4855,6 +5429,8 @@
       return;
     }
     pendingDeleteId = id;
+    pendingDeleteIds = [];
+    bulkDeleteScope = '';
     $('delete-pin-form').reset();
     $('delete-pin-desc').textContent = `سيتم حذف: ${label}. لإتمام الحذف أدخل رمز الأمان المكون من 4 أرقام.`;
     open('delete-pin-overlay');
@@ -4869,27 +5445,33 @@
       $('delete-pin-input').focus();
       return;
     }
-    if (!pendingDeleteId) return;
-    const targetId = pendingDeleteId;
+    const ids = pendingDeleteIds.length ? pendingDeleteIds : (pendingDeleteId ? [pendingDeleteId] : []);
+    if (!ids.length) return;
     const currentPool = branchRecords[activeBranchForWrite] || [];
-    const removedItems = currentPool.filter(r => r.__backendId === targetId || r.linked_finance_id === targetId);
-    const nextPool = currentPool.filter(r => r.__backendId !== targetId && r.linked_finance_id !== targetId);
+    const idSet = new Set(ids);
+    const removedItems = currentPool.filter(r => idSet.has(r.__backendId) || idSet.has(r.linked_finance_id));
+    const nextPool = currentPool.filter(r => !idSet.has(r.__backendId) && !idSet.has(r.linked_finance_id));
 
     if (removedItems.length) {
       const deletedAt = new Date().toISOString();
+      const existingTrash = branchTrash[activeBranchForWrite] || [];
+      const existingIds = new Set(existingTrash.map(t => t.__trashId));
       const trashEntries = removedItems.map(item => ({
         ...item,
         __trashId: makeId('tr'),
         branch_id: activeBranchForWrite,
         deleted_at: deletedAt
-      }));
-      persistTrashLocal(activeBranchForWrite, [...trashEntries, ...(branchTrash[activeBranchForWrite] || [])]);
+      })).filter(item => !existingIds.has(item.__trashId));
+      persistTrashLocal(activeBranchForWrite, [...trashEntries, ...existingTrash]);
     }
 
     persistBranchLocal(activeBranchForWrite, nextPool);
+    const count = removedItems.length;
     pendingDeleteId = null;
+    pendingDeleteIds = [];
+    bulkDeleteScope = '';
     close('delete-pin-overlay');
-    notify('تم نقل السجل إلى سلة المحذوفات.');
+    notify(`تم نقل ${count} سجل إلى سلة المحذوفات.`);
     refresh();
   }
 
@@ -4910,7 +5492,7 @@
     }
 
     $('trash-list').innerHTML = items.map(item => `
-      <div class="entry-row">
+      <div class="entry-row" data-trash-row data-trash-id-row="${escapeHtml(item.__trashId)}">
         <div>
           <strong>${escapeHtml(describeTrashItem(item))}</strong>
           ${branchBadgeHtml(item.branch_id)}
@@ -4927,6 +5509,7 @@
       </div>
     `).join('');
     refreshIcons();
+    setupTrashBulkSelectionUI();
   }
 
   function openTrashDialog() {
@@ -4954,6 +5537,7 @@
   function openPermanentTrashPinModal(trashId, label) {
     if (isMasterAdmin) return;
     pendingPermanentTrashId = trashId;
+    pendingPermanentTrashIds = [];
     $('trash-permanent-pin-form').reset();
     $('trash-permanent-pin-error').textContent = '';
     $('trash-permanent-pin-desc').textContent = `سيتم الحذف النهائي لـ: ${label}. لا يمكن التراجع بعد هذا الإجراء.`;
@@ -4970,13 +5554,17 @@
       $('trash-permanent-pin-input').focus();
       return;
     }
-    if (!pendingPermanentTrashId) return;
-    const nextTrash = (branchTrash[activeBranchForWrite] || []).filter(t => t.__trashId !== pendingPermanentTrashId);
-    persistTrashLocal(activeBranchForWrite, nextTrash);
+    const ids = pendingPermanentTrashIds.length ? pendingPermanentTrashIds : (pendingPermanentTrashId ? [pendingPermanentTrashId] : []);
+    if (!ids.length) return;
+    const idSet = new Set(ids);
+    const currentTrash = branchTrash[activeBranchForWrite] || [];
+    const removedCount = currentTrash.filter(t => idSet.has(t.__trashId)).length;
+    persistTrashLocal(activeBranchForWrite, currentTrash.filter(t => !idSet.has(t.__trashId)));
     pendingPermanentTrashId = null;
+    pendingPermanentTrashIds = [];
     close('trash-permanent-pin-overlay');
     renderTrashModal();
-    notify('تم الحذف النهائي من سلة المحذوفات.');
+    notify(`تم الحذف النهائي لـ ${removedCount} سجل من سلة المحذوفات.`);
   }
 
   function exportBackup() {
@@ -5029,43 +5617,41 @@
   $('open-it-from-login-btn').onclick = openItAdminDialog;
   $('it-admin-btn').onclick = openItAdminDialog;
   $('it-unlock-form').addEventListener('submit', handleItUnlockSubmit);
+  const itSaveMonthlyResetPinBtn = $('it-save-monthly-reset-pin-btn');
+  if (itSaveMonthlyResetPinBtn) {
+    itSaveMonthlyResetPinBtn.addEventListener('click', async () => {
+      const status = $('it-monthly-reset-pin-status');
+      const pin = String($('it-monthly-reset-pin')?.value || '').replace(/\D/g, '').trim();
+      if (!/^\d{4,20}$/.test(pin)) {
+        if (status) status.textContent = 'رمز التصفير يجب أن يتكون من 4 إلى 20 رقمًا.';
+        return;
+      }
+      itSaveMonthlyResetPinBtn.disabled = true;
+      if (status) status.textContent = 'جاري حفظ رمز التصفير...';
+      itConfig = loadItConfig();
+      itConfig.monthlyDashboardResetPin = pin;
+      saveItConfig(itConfig);
+      let cloudSaved = false;
+      if (isFirebaseConfigured() && authInstance && dbRef && navigator.onLine) {
+        const authed = await ensureCloudSyncAuth(currentSession?.syncEmail || itConfig.syncEmail, currentSession?.syncPass || itConfig.syncPass);
+        if (authed) cloudSaved = await saveMonthlyResetPinToCloud(pin);
+      }
+      if (status) status.textContent = cloudSaved ? '✓ تم حفظ رمز تصفير الداشبورد مركزيًا في Firebase وسيصل إلى جميع الفروع.' : '✗ لم يتم حفظ رمز التصفير في Firebase. يجب أن تكون مصادقًا بحساب الأدمن الرئيسي.';
+      itSaveMonthlyResetPinBtn.disabled = false;
+    });
+  }
+
   $('it-settings-form').addEventListener('submit', handleItSettingsSubmit);
-  $('monthly-reset-form').addEventListener('submit', async e => {
-    e.preventDefault();
-    if (!isMasterAdmin) return;
-    itConfig = loadItConfig();
-    if (isFirebaseConfigured() && authInstance && navigator.onLine) {
-      await ensureCloudSyncAuth(
-        currentSession?.syncEmail || getSyncCredentials().email,
-        currentSession?.syncPass || getSyncCredentials().passcode
-      );
-      await loadMonthlyResetPinFromCloud();
-    }
-    const enteredPin = $('monthly-reset-pin-input').value.trim();
-    if (enteredPin !== itConfig.monthlyResetPin) {
-      $('monthly-reset-error').textContent = 'رمز تصفير الداشبورد الشهري غير صحيح.';
-      $('monthly-reset-pin-input').focus();
-      return;
-    }
-    const ok = await resetMonthlyDashboard(activeMonth);
-    if (!ok) {
-      $('monthly-reset-error').textContent = 'تعذر حفظ عملية التصفير مركزياً. تأكد من اتصال Firebase.';
-      return;
-    }
-    close('monthly-reset-overlay');
-    $('monthly-reset-pin-input').value = '';
-    $('monthly-reset-error').textContent = '';
-    notify(`تم تصفير الداشبورد الشهري لشهر ${activeMonth} دون حذف أي بيانات أصلية.`);
-  });
-  $('monthly-reset-btn').onclick = () => {
-    if (!isMasterAdmin) return;
-    $('monthly-reset-form').reset();
-    $('monthly-reset-error').textContent = '';
-    $('monthly-reset-desc').textContent = `سيتم تصفير داشبورد الشهر المحدد: ${monthLabel(activeMonth)}. هل تريد المتابعة؟`;
-    open('monthly-reset-overlay');
-  };
   $('credentials-btn').onclick = openCredentialsDialog;
   $('credentials-form').addEventListener('submit', handleCredentialsSubmit);
+  $('cred-role-target').addEventListener('change', () => {
+    if (!isMasterAdmin) return;
+    const role = String($('cred-role-target').value || '');
+    const creds = loadCredentials();
+    $('cred-username').value = creds[role]?.username || '';
+    $('cred-passcode').value = '';
+    $('cred-passcode-confirm').value = '';
+  });
   $('cred-show-passcode').addEventListener('change', e => {
     const type = e.target.checked ? 'text' : 'password';
     $('cred-passcode').type = type;
@@ -5091,6 +5677,7 @@
   $('tab-finance-btn').onclick = () => setActiveTab('finance');
   $('finance-type-filter').addEventListener('change', refresh);
   $('employee-search-input').addEventListener('input', refresh);
+  $('employee-due-only').addEventListener('change', refresh);
   $('toggle-employee-list-btn').addEventListener('click', () => {
     employeeListExpanded = !employeeListExpanded;
     refresh();
@@ -5102,8 +5689,8 @@
   $('tx-type').addEventListener('change', () => toggleFinanceFields(true));
   $('tx-income-category').addEventListener('change', updateStudentInstallmentHint);
   $('tx-student-name').addEventListener('input', updateStudentInstallmentHint);
-  $('due-date').addEventListener('change', updateDueDayPreview);
-  $('due-date').addEventListener('input', updateDueDayPreview);
+  $('due-day-input').addEventListener('change', updateDueDayPreview);
+  $('due-day-input').addEventListener('input', updateDueDayPreview);
   $('receivables-search-input').addEventListener('input', () => renderReceivablesVault(students()));
   $('toggle-receivables-list-btn').addEventListener('click', () => {
     receivablesListExpanded = !receivablesListExpanded;
@@ -5119,9 +5706,6 @@
   $('add-salary-btn').onclick = () => openFinanceDialog('salary');
   $('add-reserve-btn').onclick = () => openFinanceDialog('reserve_deposit');
   $('quick-reserve-btn').onclick = () => openFinanceDialog('reserve_deposit');
-  $('quick-income-btn').onclick = () => openFinanceDialog('income');
-  $('quick-expense-btn').onclick = () => openFinanceDialog('expense');
-  $('quick-salary-btn').onclick = () => openFinanceDialog('salary');
 
   $('add-student-btn').onclick = () => {
     if (isMasterAdmin) return;
@@ -5129,7 +5713,7 @@
     $('student-form').reset();
     $('student-enrollment-status').value = 'active';
     $('student-currency').value = 'IQD';
-    $('due-date').value = currentSystemToday;
+    $('due-day-input').value = new Date(currentSystemToday + 'T00:00:00').getDate();
     updateDueDayPreview();
     $('student-dialog-title').textContent = 'إضافة طالب';
     open('student-overlay');
@@ -5145,7 +5729,6 @@
 
   $('student-form').addEventListener('submit', saveStudent);
   $('employee-form').addEventListener('submit', saveEmployee);
-  $('payment-form').addEventListener('submit', savePayment);
   $('finance-form').addEventListener('submit', saveFinance);
   $('delete-pin-form').addEventListener('submit', handlePinDeleteSubmit);
   $('trash-permanent-pin-form').addEventListener('submit', handlePermanentTrashPinSubmit);
@@ -5214,7 +5797,13 @@
     const action = button.dataset.action, key = button.dataset.key, student = findStudent(key);
     if (action === 'toggle-enrollment' && student) {
       const nextStatus = button.dataset.next === 'left' ? 'left' : 'active';
-      const nextPool = (branchRecords[activeBranchForWrite] || []).map(r => r.student_key !== key ? r : {...r, enrollment_status: nextStatus});
+      const nextPool = (branchRecords[activeBranchForWrite] || []).map(r => {
+        if (r.student_key !== key) return r;
+        if (nextStatus === 'left') {
+          return {...r, enrollment_status: 'left', left_since: currentSystemToday};
+        }
+        return {...r, enrollment_status: 'active', resumed_since: currentSystemToday, left_since: ''};
+      });
       persistBranchLocal(activeBranchForWrite, nextPool);
       notify(`تم تحديث حالة الطالب "${student.student_name}" إلى: ${enrollmentNames[nextStatus]}.`);
       refresh();
@@ -5231,31 +5820,62 @@
       $('total-fees').value = student.total_fees ?? '';
       $('student-currency').value = getStudentCurrency(student);
       $('installment-count').value = student.installment_count ?? '';
-      $('due-date').value = student.registration_date || student.due_date || currentSystemToday;
+      $('due-day-input').value = student.monthly_due_day || (student.registration_date || student.due_date || currentSystemToday).split('-')[2] || '';
       updateDueDayPreview();
       $('student-notes').value = student.notes || '';
       open('student-overlay');
     }
-    if (action === 'payment' && student) {
-      payingKey = key; $('payment-form').reset();
-      const fig = figures(student);
-      $('payment-date').value = activeDate;
-      $('payment-currency').value = fig.curr;
-      $('payment-amount').max = fig.remaining;
-      $('payment-student-name').textContent = `${student.student_name} — المتبقي: ${formatCurrency(fig.remaining, fig.curr)}`;
-      open('payment-overlay');
-    }
-  });
+    const resetMonthlyDashboardBtn = $('reset-month-dashboard-btn');
+  const monthlyResetOverlay = $('monthly-reset-overlay');
+  const monthlyResetForm = $('monthly-reset-form');
+  if (resetMonthlyDashboardBtn) {
+    resetMonthlyDashboardBtn.addEventListener('click', () => {
+      if (!isMasterAdmin) return;
+      itConfig = loadItConfig();
+      $('monthly-reset-month-label').textContent = monthLabel(activeMonth);
+      $('monthly-reset-pin-input').value = '';
+      $('monthly-reset-error').textContent = '';
+      open('monthly-reset-overlay');
+      setTimeout(() => $('monthly-reset-pin-input').focus(), 40);
+    });
+  }
+  if (monthlyResetForm) {
+    monthlyResetForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isMasterAdmin) return;
+      itConfig = loadItConfig();
+      const enteredPin = String($('monthly-reset-pin-input').value || '').trim();
+      const currentMonthlyResetPin = String(itConfig?.monthlyDashboardResetPin || DEFAULT_IT_CONFIG.monthlyDashboardResetPin);
+      if (enteredPin !== currentMonthlyResetPin) {
+        $('monthly-reset-error').textContent = 'رمز التصفير غير صحيح.';
+        $('monthly-reset-pin-input').focus();
+        return;
+      }
+      const resetSaved = await resetMonthlyDashboardForIT(activeMonth);
+      if (!resetSaved) {
+        $('monthly-reset-error').textContent = 'تعذر حفظ تصفير الداشبورد في السحابة. تأكد من اتصال Firebase ثم حاول مرة أخرى.';
+        return;
+      }
+      close('monthly-reset-overlay');
+      refresh();
+      notify(`تم تصفير الداشبورد للشهر ${activeMonth} بنجاح.`);
+    });
+  }
 
   initFirebaseCore();
+  updateMonthlyArchiveForCurrentBranch();
   prefillLoginDefaults();
   applyAuthState();
   startMidnightWatcher();
   refresh();
 
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    window.addEventListener('load', async () => {
+      try {
+        const registration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+        // اطلب فحصاً فورياً لنسخة جديدة حتى لا يبقى جهاز آخر على نسخة PWA قديمة.
+        await registration.update();
+      } catch (_) {}
     });
   }
 })();
