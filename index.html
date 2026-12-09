@@ -5171,7 +5171,7 @@
     editingEmployeeKey = null;
   }
 
-  function syncLinkedInstallmentPaymentfunction syncLinkedInstallmentPayment(pool, financeId, studentName, amount, curr, txDate, method, ref, notes) {
+  function syncLinkedInstallmentPayment(pool, financeId, studentName, amount, curr, txDate, method, ref, notes) {
     let next = pool.filter(r => !(r && r.record_type === 'payment' && r.linked_finance_id === financeId));
     const matchedStudent = pool.find(r => r && r.record_type === 'student' && String(r.student_name || '').trim().toLocaleLowerCase('ar') === String(studentName || '').trim().toLocaleLowerCase('ar'));
     if (!matchedStudent) return { pool: next, matchedStudent: null };
