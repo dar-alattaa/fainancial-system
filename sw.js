@@ -1,4 +1,4 @@
-const CACHE_NAME = 'academy-accounts-v2';
+const CACHE_NAME = 'academy-accounts-v3';
 
 const ASSETS_TO_CACHE = [
   './',
